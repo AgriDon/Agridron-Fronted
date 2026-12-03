@@ -10,7 +10,8 @@ export const iamRoutes = [
     name: 'sign-in',
     component: SignInView,
     meta: {
-      title: 'Iniciar sesión',
+      title: 'Sign In',
+      titleKey: 'iam.signIn.submit',
       public: true,
       guestOnly: true,
       hideNavigation: true
@@ -22,7 +23,8 @@ export const iamRoutes = [
     name: 'sign-up',
     component: SignUpView,
     meta: {
-      title: 'Crear cuenta',
+      title: 'Create Account',
+      titleKey: 'iam.signUp.title',
       public: true,
       guestOnly: true,
       hideNavigation: true
@@ -33,7 +35,7 @@ export const iamRoutes = [
     name: 'verify-email',
     component: VerifyEmailView,
     meta: {
-      title: 'Verificar correo',
+      title: 'Verify Email',
       public: true,
       guestOnly: false,
       hideNavigation: true
