@@ -34,19 +34,41 @@ export class ReportingApi extends BaseApi {
 
   /**
    * Fetch performance and operational indicators
-   * @returns {Promise<any[]>}
+   * @param {Object} [params]
+   * @returns {Promise<any>}
    */
-  async getPerformanceIndicators() {
-    const response = await this.http.get(buildUrl(ENDPOINTS.performanceIndicators))
+  async getPerformanceIndicators(params = {}) {
+    const response = await this.http.get(buildUrl(ENDPOINTS.performanceIndicators), { params })
+    return response.data
+  }
+
+  /**
+   * Fetch aggregated operational metrics and supply usage
+   * @param {Object} [params]
+   * @returns {Promise<any>}
+   */
+  async getOperationalMetrics(params = {}) {
+    const response = await this.http.get(buildUrl(ENDPOINTS.operationalMetrics), { params })
     return response.data
   }
 
   /**
    * Fetch technical mission reports
+   * @param {Object} [params]
    * @returns {Promise<any[]>}
    */
-  async getMissionReports() {
-    const response = await this.http.get(buildUrl(ENDPOINTS.missionReports))
+  async getMissionReports(params = {}) {
+    const response = await this.http.get(buildUrl(ENDPOINTS.missionReports), { params })
+    return response.data
+  }
+
+  /**
+   * Fetch one technical mission report by mission ID
+   * @param {number|string} missionId
+   * @returns {Promise<any>}
+   */
+  async getMissionReportById(missionId) {
+    const response = await this.http.get(`${buildUrl(ENDPOINTS.missionReports)}/${missionId}`)
     return response.data
   }
 }

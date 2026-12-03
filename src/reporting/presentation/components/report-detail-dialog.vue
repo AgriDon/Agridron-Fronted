@@ -1,6 +1,7 @@
 <script setup>
-import { computed } from 'vue'
+import { ref, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { exportMissionReportPdf } from '@/reporting/infrastructure/report-pdf-exporter.js'
 
 const props = defineProps({
   visible: {
@@ -16,17 +17,88 @@ const props = defineProps({
 const emit = defineEmits(['update:visible', 'close'])
 
 const { t } = useI18n()
+const shareFeedback = ref('')
 
 const dialogVisible = computed({
   get: () => props.visible,
   set: (val) => emit('update:visible', val)
 })
 
-const printPdf = () => {
-  window.print()
+const localizedStatus = computed(() => {
+  const report = props.report
+  if (!report) return ''
+  if (report.isCompleted()) return t('reports.status.completed')
+  if (report.isInProgress()) return t('reports.status.inProgress')
+  if (report.isCancelled()) return t('reports.status.cancelled')
+  return t('reports.status.planned')
+})
+
+const formattedCompletedAt = computed(() => {
+  if (!props.report?.completedAt) return '—'
+  const date = new Date(props.report.completedAt)
+  return isNaN(date.getTime()) ? '—' : date.toLocaleString()
+})
+
+const downloadPdf = () => {
+  if (!props.report) return
+  exportMissionReportPdf(props.report, {
+    title: t('reports.dialog.title'),
+    subtitle: t('reports.dialog.subtitle'),
+    code: t('reports.table.id'),
+    status: t('reports.table.status'),
+    statusText: localizedStatus.value,
+    farm: t('farm.title'),
+    parcel: t('reports.table.parcel'),
+    crop: t('parcel.crop') || 'Crop',
+    date: t('reports.table.date'),
+    area: t('reports.table.area'),
+    operator: t('reports.dialog.operator'),
+    treatmentType: t('reports.dialog.treatmentType'),
+    product: t('reports.dialog.product'),
+    dose: t('reports.dialog.dose'),
+    appliedVolume: t('reports.dialog.appliedVolume'),
+    progress: t('reports.dialog.progress'),
+    flightHours: t('reports.dialog.flightHours'),
+    completedAt: t('reports.dialog.completedAt'),
+    coverageTitle: t('reports.dialog.coverageTitle'),
+    defaultObservation: t('reports.dialog.defaultObservation')
+  })
+}
+
+const shareReport = async () => {
+  if (!props.report) return
+  const r = props.report
+  const summary = [
+    `AgriDron — ${t('reports.dialog.title')}`,
+    `${r.code} | ${localizedStatus.value}`,
+    `${t('reports.table.parcel')}: ${r.parcelName || '—'} (${r.area} ha)`,
+    `${t('reports.dialog.product')}: ${r.product || '—'} | ${t('reports.dialog.appliedVolume')}: ${r.appliedVolume} L`,
+    `${t('reports.dialog.progress')}: ${r.progress}%`
+  ].join('\n')
+
+  if (navigator.share) {
+    try {
+      await navigator.share({
+        title: `AgriDron ${r.code}`,
+        text: summary
+      })
+      return
+    } catch {
+      // User cancelled or Web Share unavailable; fall back to clipboard copy
+    }
+  }
+
+  if (navigator.clipboard?.writeText) {
+    await navigator.clipboard.writeText(summary)
+    shareFeedback.value = t('reports.dialog.sharedCopied')
+    setTimeout(() => {
+      shareFeedback.value = ''
+    }, 3000)
+  }
 }
 
 const close = () => {
+  shareFeedback.value = ''
   emit('update:visible', false)
   emit('close')
 }
@@ -52,8 +124,8 @@ const close = () => {
         </div>
         <div class="report-badge-box">
           <pv-tag
-            :value="report.status"
-            :severity="report.isCompleted() ? 'success' : report.isInProgress() ? 'info' : 'warn'"
+            :value="localizedStatus"
+            :severity="report.isCompleted() ? 'success' : report.isInProgress() ? 'info' : report.isCancelled() ? 'danger' : 'warn'"
           />
         </div>
       </div>
@@ -62,11 +134,11 @@ const close = () => {
       <div class="spec-grid">
         <div class="spec-item">
           <span class="spec-label">{{ t('reports.table.parcel') }}</span>
-          <span class="spec-value">{{ report.parcelName }}</span>
+          <span class="spec-value">{{ report.parcelName || '—' }}</span>
         </div>
         <div class="spec-item">
           <span class="spec-label">{{ t('reports.table.date') }}</span>
-          <span class="spec-value">{{ new Date(report.date).toLocaleDateString() }}</span>
+          <span class="spec-value">{{ report.date ? new Date(report.date).toLocaleDateString() : '—' }}</span>
         </div>
         <div class="spec-item">
           <span class="spec-label">{{ t('reports.table.area') }}</span>
@@ -74,19 +146,19 @@ const close = () => {
         </div>
         <div class="spec-item">
           <span class="spec-label">{{ t('reports.dialog.operator') }}</span>
-          <span class="spec-value">{{ report.operator }}</span>
+          <span class="spec-value">{{ report.operator || '—' }}</span>
         </div>
         <div class="spec-item">
           <span class="spec-label">{{ t('reports.dialog.treatmentType') }}</span>
-          <span class="spec-value">{{ report.treatmentType }}</span>
+          <span class="spec-value">{{ report.treatmentType || '—' }}</span>
         </div>
         <div class="spec-item">
           <span class="spec-label">{{ t('reports.dialog.product') }}</span>
-          <span class="spec-value">{{ report.product }}</span>
+          <span class="spec-value">{{ report.product || '—' }}</span>
         </div>
         <div class="spec-item">
           <span class="spec-label">{{ t('reports.dialog.dose') }}</span>
-          <span class="spec-value">{{ report.dose }}</span>
+          <span class="spec-value">{{ report.dose || '—' }}</span>
         </div>
         <div class="spec-item">
           <span class="spec-label">{{ t('reports.dialog.appliedVolume') }}</span>
@@ -109,12 +181,12 @@ const close = () => {
             <strong>{{ report.progress }}%</strong>
           </div>
           <div class="telemetry-item">
-            <span>{{ t('reports.dialog.precision') }}:</span>
-            <strong>99.4% (RTK GPS)</strong>
+            <span>{{ t('reports.dialog.flightHours') }}:</span>
+            <strong>{{ report.flightHours }} h</strong>
           </div>
           <div class="telemetry-item">
-            <span>{{ t('reports.dialog.drift') }}:</span>
-            <strong>0.02% (Anti-Deriva)</strong>
+            <span>{{ t('reports.dialog.completedAt') }}:</span>
+            <strong>{{ formattedCompletedAt }}</strong>
           </div>
         </div>
       </div>
@@ -122,6 +194,7 @@ const close = () => {
 
     <template #footer>
       <div class="dialog-actions">
+        <span v-if="shareFeedback" class="share-feedback">{{ shareFeedback }}</span>
         <pv-button
           :label="t('reports.dialog.close')"
           icon="pi pi-times"
@@ -130,10 +203,17 @@ const close = () => {
           @click="close"
         />
         <pv-button
+          :label="t('reports.dialog.share')"
+          icon="pi pi-share-alt"
+          severity="secondary"
+          outlined
+          @click="shareReport"
+        />
+        <pv-button
           :label="t('reports.dialog.exportPdf')"
           icon="pi pi-file-pdf"
           severity="success"
-          @click="printPdf"
+          @click="downloadPdf"
         />
       </div>
     </template>
@@ -254,9 +334,18 @@ const close = () => {
 
 .dialog-actions {
   display: flex;
+  align-items: center;
   justify-content: flex-end;
   gap: 0.75rem;
   width: 100%;
+  flex-wrap: wrap;
+}
+
+.share-feedback {
+  margin-right: auto;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #059669;
 }
 
 @media (max-width: 520px) {
