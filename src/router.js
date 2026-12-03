@@ -3,6 +3,7 @@ import InicioView from './shared/presentation/views/inicio-view.vue'
 import { iamRoutes } from './iam/presentation/iam-routes.js'
 import { fieldManagementRoutes } from './fieldManagement/presentation/field-management-routes.js'
 import { flightOperationsRoutes } from './flightOperations/presentation/flight-operations-routes.js'
+import { weatherIntegrationRoutes } from './weatherIntegration/presentation/weather-integration-routes.js'
 import pinia from './pinia.js'
 import { useIamStore } from './iam/application/iam.store.js'
 import { setUnauthorizedHandler } from './shared/infrastructure/base-api.js'
@@ -17,6 +18,7 @@ const routes = [
   },
   ...fieldManagementRoutes,
   ...flightOperationsRoutes,
+  ...weatherIntegrationRoutes,
   {
     path: '/reportes',
     name: 'reportes',

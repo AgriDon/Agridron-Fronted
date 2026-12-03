@@ -1,12 +1,14 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useToast } from 'primevue/usetoast'
 import { UserProfileService } from '@/shared/application/user-profile-service.js'
+import { useIamStore } from '@/iam/application/iam.store.js'
 
 const { t } = useI18n()
 const toast = useToast()
 const userService = new UserProfileService()
+const iamStore = useIamStore()
 
 // Active tab
 const activeTab = ref('perfil')
@@ -18,15 +20,24 @@ const tabs = computed(() => [
   { id: 'integraciones', label: t('settings.tabs.integrations') }
 ])
 
-// User data
+const formatRoleLabel = (role) => {
+  const normalized = String(role || '').toLowerCase()
+  if (normalized === 'farmer' || normalized === 'agricultor') return t('iam.roles.farmer')
+  if (normalized === 'operator' || normalized === 'operador') return t('iam.roles.operator')
+  return role || ''
+}
+
+// User data initialized from authenticated session
 const loading = ref(true)
 const saving = ref(false)
+const avatarLoadFailed = ref(false)
 const user = ref({
-  id: 1,
-  name: 'Juan Pérez',
-  email: 'juan.perez@gmail.com',
-  role: 'Agricultor',
-  avatar: 'https://images.unsplash.com/photo-1595273670150-bd0c3c392e46?w=400',
+  id: iamStore.user?.id ?? null,
+  name: iamStore.user?.fullName || '',
+  email: iamStore.user?.email || '',
+  phoneNumber: iamStore.user?.phoneNumber || '',
+  role: iamStore.user?.role || '',
+  avatar: '',
   preferences: {
     emailNotifications: true,
     appNotifications: true,
@@ -34,23 +45,56 @@ const user = ref({
   }
 })
 
+const userInitials = computed(() => {
+  const parts = String(user.value.name || '').trim().split(/\s+/).filter(Boolean)
+  if (parts.length === 0) return 'U'
+  return parts.slice(0, 2).map((part) => part[0].toUpperCase()).join('')
+})
+
 // Edit profile dialog
 const showEditDialog = ref(false)
 const editForm = ref({
   name: '',
   email: '',
+  phoneNumber: '',
   avatar: ''
 })
 const feedbackMessage = ref('')
 
+const applySessionFallback = () => {
+  if (!iamStore.user) return
+  user.value = {
+    ...user.value,
+    id: iamStore.user.id,
+    name: iamStore.user.fullName || user.value.name,
+    email: iamStore.user.email || user.value.email,
+    phoneNumber: iamStore.user.phoneNumber || user.value.phoneNumber,
+    role: iamStore.user.role || user.value.role
+  }
+}
+
 const loadUser = async () => {
+  const userId = iamStore.user?.id
+  if (!userId) {
+    loading.value = false
+    return
+  }
+
   loading.value = true
+  avatarLoadFailed.value = false
+  applySessionFallback()
+
   try {
-    const data = await userService.getCurrentUser(1)
+    const data = await userService.getCurrentUser(userId)
     if (data) {
       user.value = {
         ...user.value,
-        ...data,
+        id: data.id ?? userId,
+        name: data.fullName || data.name || iamStore.user?.fullName || '',
+        email: data.email || iamStore.user?.email || '',
+        phoneNumber: data.phoneNumber || iamStore.user?.phoneNumber || '',
+        role: data.role || iamStore.user?.role || '',
+        avatar: data.avatar || '',
         preferences: {
           ...user.value.preferences,
           ...(data.preferences || {})
@@ -64,32 +108,52 @@ const loadUser = async () => {
   }
 }
 
+watch(() => iamStore.user?.id, (nextId, prevId) => {
+  if (nextId && nextId !== prevId) {
+    loadUser()
+  }
+})
+
 const openEditModal = () => {
   editForm.value = {
     name: user.value.name,
     email: user.value.email,
-    avatar: user.value.avatar
+    phoneNumber: user.value.phoneNumber || '',
+    avatar: user.value.avatar || ''
   }
   feedbackMessage.value = ''
   showEditDialog.value = true
 }
 
 const handleSaveProfile = async () => {
+  const userId = iamStore.user?.id || user.value.id
+  if (!userId) return
+
   saving.value = true
+  feedbackMessage.value = ''
   try {
-    await userService.updateProfile(user.value.id, {
-      name: editForm.value.name,
-      email: editForm.value.email,
-      avatar: editForm.value.avatar
+    const trimmedName = editForm.value.name.trim()
+    const trimmedPhone = editForm.value.phoneNumber ? editForm.value.phoneNumber.trim() : ''
+    const trimmedAvatar = editForm.value.avatar ? editForm.value.avatar.trim() : ''
+
+    const updated = await userService.updateProfile(userId, {
+      fullName: trimmedName,
+      phoneNumber: trimmedPhone || null,
+      avatar: trimmedAvatar
     })
-    user.value.name = editForm.value.name
-    user.value.email = editForm.value.email
-    user.value.avatar = editForm.value.avatar
+
+    await iamStore.refreshCurrentUser().catch(() => null)
+
+    avatarLoadFailed.value = false
+    user.value.name = updated?.fullName || trimmedName
+    user.value.phoneNumber = updated?.phoneNumber ?? trimmedPhone
+    user.value.avatar = updated?.avatar ?? trimmedAvatar
+
     window.dispatchEvent(new CustomEvent('user-profile-updated', {
       detail: {
-        name: editForm.value.name,
-        email: editForm.value.email,
-        avatar: editForm.value.avatar
+        name: user.value.name,
+        email: user.value.email,
+        avatar: user.value.avatar
       }
     }))
     showEditDialog.value = false
@@ -113,8 +177,10 @@ const handleSaveProfile = async () => {
 }
 
 const handlePreferenceChange = async () => {
+  const userId = iamStore.user?.id || user.value.id
+  if (!userId) return
   try {
-    await userService.updatePreferences(user.value.id, user.value.preferences)
+    await userService.updatePreferences(userId, user.value.preferences)
     toast.add({
       severity: 'info',
       summary: t('toast.info'),
@@ -158,28 +224,37 @@ onMounted(loadUser)
               <!-- Avatar -->
               <div class="avatar-container">
                 <img
-                  :src="user.avatar || 'https://images.unsplash.com/photo-1595273670150-bd0c3c392e46?w=400'"
+                  v-if="user.avatar && !avatarLoadFailed"
+                  :src="user.avatar"
                   :alt="user.name"
                   class="user-avatar-img"
-                  @error="(e) => e.target.src = 'https://images.unsplash.com/photo-1595273670150-bd0c3c392e46?w=400'"
+                  @error="avatarLoadFailed = true"
                 />
+                <div v-else class="user-avatar-fallback" :aria-label="user.name || 'Usuario'">
+                  {{ userInitials }}
+                </div>
               </div>
 
               <!-- Details -->
               <div class="user-details">
                 <div class="detail-field">
                   <span class="field-label">{{ t('settings.profile.name') }}</span>
-                  <span class="field-value">{{ user.name }}</span>
+                  <span class="field-value">{{ user.name || '—' }}</span>
                 </div>
 
                 <div class="detail-field">
                   <span class="field-label">{{ t('settings.profile.email') }}</span>
-                  <span class="field-value">{{ user.email }}</span>
+                  <span class="field-value">{{ user.email || '—' }}</span>
+                </div>
+
+                <div class="detail-field">
+                  <span class="field-label">{{ t('settings.profile.phone') }}</span>
+                  <span class="field-value">{{ user.phoneNumber || t('settings.profile.noPhone') }}</span>
                 </div>
 
                 <div class="detail-field">
                   <span class="field-label">{{ t('settings.profile.role') }}</span>
-                  <span class="field-value">{{ user.role }}</span>
+                  <span class="field-value">{{ formatRoleLabel(user.role) || '—' }}</span>
                 </div>
               </div>
             </div>
@@ -305,7 +380,13 @@ onMounted(loadUser)
 
         <div class="form-group">
           <label for="edit-email">{{ t('settings.profile.email') }}</label>
-          <pv-input-text id="edit-email" v-model="editForm.email" type="email" required class="w-full" />
+          <pv-input-text id="edit-email" v-model="editForm.email" type="email" disabled class="w-full" />
+          <small class="field-hint">{{ t('settings.profile.emailReadOnlyHint') }}</small>
+        </div>
+
+        <div class="form-group">
+          <label for="edit-phone">{{ t('settings.profile.phone') }}</label>
+          <pv-input-text id="edit-phone" v-model="editForm.phoneNumber" class="w-full" />
         </div>
 
         <div class="form-group">
@@ -314,7 +395,7 @@ onMounted(loadUser)
         </div>
 
         <div class="dialog-actions">
-          <pv-button :label="t('settings.profile.cancel')" text severity="secondary" @click="showEditDialog = false" />
+          <pv-button :label="t('settings.profile.cancel')" type="button" text severity="secondary" @click="showEditDialog = false" />
           <pv-button :label="t('settings.profile.save')" type="submit" :loading="saving" />
         </div>
       </form>
@@ -330,7 +411,7 @@ onMounted(loadUser)
 .settings-page-title {
   font-size: 1.85rem;
   font-weight: 800;
-  color: #111827;
+  color: var(--p-text-color, #111827);
   margin: 0 0 1.5rem 0;
 }
 
@@ -338,10 +419,11 @@ onMounted(loadUser)
 .settings-card-wrapper {
   display: grid;
   grid-template-columns: 220px 1fr;
-  background: #e5e7eb;
+  background: var(--p-content-hover-background, #e5e7eb);
+  border: 1px solid var(--p-content-border-color, transparent);
   border-radius: 12px;
   overflow: hidden;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
 }
 
 /* Left vertical tabs sidebar */
@@ -355,29 +437,31 @@ onMounted(loadUser)
 .tab-button {
   background: transparent;
   border: none;
+  border-left: 3px solid transparent;
   border-radius: 8px;
   padding: 0.85rem 1.25rem;
   text-align: left;
   font-size: 1.05rem;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--p-text-color, #1f2937);
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .tab-button:hover {
-  background: rgba(255, 255, 255, 0.5);
+  background: rgba(14, 135, 106, 0.1);
 }
 
 .tab-button--active {
-  background: #86efac;
-  color: #064e3b;
+  background: rgba(14, 135, 106, 0.2);
+  border-left-color: var(--agridron-brand, #0e876a);
+  color: var(--p-text-color, #064e3b);
   font-weight: 700;
 }
 
 /* Right content panel */
 .settings-content-panel {
-  background: #ffffff;
+  background: var(--p-surface-card, var(--p-content-background, #ffffff));
   padding: 2.25rem 2.5rem;
   min-height: 480px;
 }
@@ -389,7 +473,7 @@ onMounted(loadUser)
 .section-title {
   font-size: 1.3rem;
   font-weight: 800;
-  color: #111827;
+  color: var(--p-text-color, #111827);
   margin: 0 0 1.5rem 0;
 }
 
@@ -406,7 +490,7 @@ onMounted(loadUser)
   height: 120px;
   border-radius: 50%;
   overflow: hidden;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.12);
   flex-shrink: 0;
 }
 
@@ -414,6 +498,19 @@ onMounted(loadUser)
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.user-avatar-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--agridron-brand, #0e876a);
+  color: #ffffff;
+  font-size: 2.25rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
 }
 
 .user-details {
@@ -430,13 +527,18 @@ onMounted(loadUser)
 .field-label {
   font-size: 1rem;
   font-weight: 800;
-  color: #111827;
+  color: var(--p-text-color, #111827);
 }
 
 .field-value {
   font-size: 1.05rem;
-  color: #4b5563;
+  color: var(--p-text-muted-color, #4b5563);
   font-weight: 500;
+}
+
+.field-hint {
+  font-size: 0.78rem;
+  color: var(--p-text-muted-color, #6b7280);
 }
 
 /* Action button */
@@ -462,7 +564,7 @@ onMounted(loadUser)
 
 /* Preferences block */
 .preferences-block {
-  border-top: 1px solid #e5e7eb;
+  border-top: 1px solid var(--p-content-border-color, #e5e7eb);
   padding-top: 1.75rem;
 }
 
@@ -493,7 +595,7 @@ onMounted(loadUser)
 .preference-text {
   font-size: 1.05rem;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--p-text-color, #1f2937);
 }
 
 /* Custom styling for switch matching mock */
@@ -518,7 +620,7 @@ onMounted(loadUser)
 .form-group label {
   font-size: 0.9rem;
   font-weight: 700;
-  color: #1f2937;
+  color: var(--p-text-color, #1f2937);
 }
 
 .dialog-actions {
@@ -529,7 +631,7 @@ onMounted(loadUser)
 }
 
 .tab-placeholder-desc {
-  color: #6b7280;
+  color: var(--p-text-muted-color, #6b7280);
   margin-bottom: 1.5rem;
   font-size: 0.95rem;
 }
@@ -540,8 +642,9 @@ onMounted(loadUser)
   align-items: center;
   justify-content: space-between;
   padding: 1rem 1.25rem;
-  background: #f9fafb;
-  border: 1px solid #e5e7eb;
+  background: var(--p-content-hover-background, #f9fafb);
+  border: 1px solid var(--p-content-border-color, #e5e7eb);
+  color: var(--p-text-color);
   border-radius: 8px;
   max-width: 550px;
 }

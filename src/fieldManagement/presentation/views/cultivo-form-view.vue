@@ -124,7 +124,7 @@ onMounted(load)
 
       <div class="form-actions">
         <pv-button
-          :label="t('farm.cancel')"
+          :label="t('crop.cancel')"
           severity="secondary"
           text
           type="button"

@@ -80,7 +80,10 @@ watch(() => route.path, () => {
 })
 
 const loadProfile = async () => {
-  if (!iamStore.user?.id) return
+  if (!iamStore.user?.id) {
+    profileOverrides.value = { name: '', role: '', avatar: '' }
+    return
+  }
   try {
     const data = await userService.getCurrentUser(iamStore.user.id)
     if (data) {
@@ -94,6 +97,11 @@ const loadProfile = async () => {
     // Keep authenticated session details when profile endpoint is unavailable.
   }
 }
+
+watch(() => iamStore.user?.id, () => {
+  profileOverrides.value = { name: '', role: '', avatar: '' }
+  loadProfile()
+})
 
 onMounted(() => {
   loadProfile()
@@ -111,6 +119,7 @@ const menuItems = computed(() => [
   { id: 'parcelas', label: t('option.parcel'), icon: 'pi pi-th-large', to: '/parcelas' },
   { id: 'cultivos', label: t('option.crop'), icon: 'pi pi-apple', to: '/cultivos' },
   { id: 'misiones', label: t('option.missions') || t('option.misiones'), icon: 'pi pi-bullseye', to: '/misiones' },
+  { id: 'clima', label: t('weather.history.menu'), icon: 'pi pi-cloud', to: '/clima' },
   { id: 'drones', label: t('option.drone'), icon: 'pi pi-send', to: '/drones' },
   { id: 'reportes', label: t('option.analytics'), icon: 'pi pi-clipboard', to: '/reportes' },
   { id: 'inventario', label: t('option.inventory'), icon: 'pi pi-box', to: '/inventario' },

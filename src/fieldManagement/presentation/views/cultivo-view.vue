@@ -39,7 +39,10 @@ const confirmDelete = async () => {
     cancelDelete()
     listKey.value++
   } catch (error) {
-    deleteError.value = error.message
+    const rawMessage = String(error?.message || '')
+    deleteError.value = /assigned to parcels|crophasparcels|409/i.test(rawMessage)
+      ? t('crop.deleteAssignedError')
+      : (rawMessage || t('crop.deleteGenericError'))
   } finally {
     deleting.value = false
   }
