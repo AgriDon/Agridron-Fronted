@@ -153,7 +153,7 @@ const sendTelemetryStep = async () => {
         missionId: missionId.value,
         droneId: mission.value?.droneId,
         type: 'LOW_BATTERY',
-        description: `Alerta automática: Batería restante ${point.batteryLevel}%. Retorno seguro a casa sugerido.`,
+        description: t('mission.monitoring.lowBatteryAutoAlert', { level: point.batteryLevel }),
         severity: 'CRITICAL'
       })
       await reloadIncidents()
@@ -209,7 +209,7 @@ onUnmounted(() => {
       <div class="header-left">
         <pv-button
           icon="pi pi-arrow-left"
-          label="Volver a Misiones"
+          :label="t('mission.monitoring.backToMissions')"
           severity="secondary"
           size="small"
           text
@@ -217,14 +217,14 @@ onUnmounted(() => {
         />
         <div class="mission-titles">
           <h1 class="cockpit-title">
-            CABINA DE CONTROL EN VIVO
+            {{ t('mission.monitoring.title') }}
             <span class="mission-tag">#{{ missionId }}</span>
           </h1>
           <p class="cockpit-subtitle">
-            <span v-if="mission?.farmArea"><strong>Parcela:</strong> {{ mission.farmArea }}</span>
-            <span v-if="mission?.cropType"> | <strong>Cultivo:</strong> {{ mission.cropType }}</span>
-            <span v-if="drone"> | <strong>Dron:</strong> {{ drone.modelName }} ({{ drone.serialNumber }})</span>
-            <span v-if="mission?.operator"> | <strong>Piloto:</strong> {{ mission.operator }}</span>
+            <span v-if="mission?.farmArea"><strong>{{ t('mission.monitoring.parcel') }}</strong> {{ mission.farmArea }}</span>
+            <span v-if="mission?.cropType"> | <strong>{{ t('mission.monitoring.crop') }}</strong> {{ mission.cropType }}</span>
+            <span v-if="drone"> | <strong>{{ t('mission.monitoring.drone') }}</strong> {{ drone.modelName }} ({{ drone.serialNumber }})</span>
+            <span v-if="mission?.operator"> | <strong>{{ t('mission.monitoring.pilot') }}</strong> {{ mission.operator }}</span>
           </p>
         </div>
       </div>
@@ -234,7 +234,7 @@ onUnmounted(() => {
         <div class="sim-controls">
           <pv-button
             v-if="!isSimulating"
-            label="Simular Vuelo"
+            :label="t('mission.monitoring.simulateFlight')"
             icon="pi pi-play"
             size="small"
             severity="success"
@@ -242,14 +242,14 @@ onUnmounted(() => {
           />
           <pv-button
             v-else
-            label="Detener Simulación"
+            :label="t('mission.monitoring.stopSimulation')"
             icon="pi pi-pause"
             size="small"
             severity="warn"
             @click="stopSimulation"
           />
           <pv-button
-            label="Paso +1"
+            :label="t('mission.monitoring.stepNext')"
             icon="pi pi-step-forward"
             size="small"
             severity="secondary"
@@ -260,7 +260,7 @@ onUnmounted(() => {
         </div>
 
         <pv-button
-          label="Completar Misión"
+          :label="t('mission.monitoring.completeMission')"
           icon="pi pi-check-circle"
           size="small"
           severity="success"
@@ -302,19 +302,19 @@ onUnmounted(() => {
         <div class="weather-hud">
           <div class="weather-hud-header">
             <i class="pi pi-cloud text-sky-400"></i>
-            <span>CONDICIONES METEOROLÓGICAS</span>
+            <span>{{ t('mission.monitoring.weatherTitle') }}</span>
           </div>
           <div class="weather-hud-body">
             <div class="weather-metric">
-              <span class="w-label">Viento</span>
+              <span class="w-label">{{ t('mission.monitoring.wind') }}</span>
               <span class="w-value">{{ weatherStore.weatherConditions[0]?.windSpeed ?? 8 }} km/h</span>
             </div>
             <div class="weather-metric">
-              <span class="w-label">Temp</span>
+              <span class="w-label">{{ t('mission.monitoring.temp') }}</span>
               <span class="w-value">{{ weatherStore.weatherConditions[0]?.temperature ?? 24 }}°C</span>
             </div>
             <div class="weather-metric">
-              <span class="w-label">Humedad</span>
+              <span class="w-label">{{ t('mission.monitoring.humidity') }}</span>
               <span class="w-value">{{ weatherStore.weatherConditions[0]?.humidity ?? 65 }}%</span>
             </div>
           </div>

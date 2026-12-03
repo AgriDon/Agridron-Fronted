@@ -220,7 +220,7 @@ const onSave = async () => {
             max="30.0"
             class="w-full"
           />
-          <small class="hint-text">Rango recomendado: 1.5 - 5.0 m</small>
+          <small class="hint-text">{{ t('mission.config.altitudeHint') }}</small>
         </div>
 
         <div class="form-field">
@@ -233,7 +233,7 @@ const onSave = async () => {
             max="20.0"
             class="w-full"
           />
-          <small class="hint-text">Rango recomendado: 3.0 - 7.0 m/s</small>
+          <small class="hint-text">{{ t('mission.config.speedHint') }}</small>
         </div>
 
         <div class="form-field">

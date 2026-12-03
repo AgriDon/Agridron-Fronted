@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { IncidentUseCases } from '@/flightOperations/application/incident-use-cases.js'
 import { IncidentSeverity } from '@/flightOperations/domain/model/incident-severity.enum.js'
@@ -34,14 +34,14 @@ const form = ref({
   severity: IncidentSeverity.HIGH
 })
 
-const incidentTypes = [
-  { label: 'Obstáculo detectado en vuelo', value: 'OBSTACLE_DETECTED' },
-  { label: 'Alerta de batería crítica', value: 'LOW_BATTERY' },
-  { label: 'Anomalía de propulsión / rotor', value: 'MOTOR_FAILURE' },
-  { label: 'Pérdida momentánea de enlace', value: 'COMMUNICATION_LOSS' },
-  { label: 'Deriva imprevista por viento', value: 'WEATHER_DRIFT' },
-  { label: 'Otra anomalía operativa', value: 'MANUAL_ALERT' }
-]
+const incidentTypes = computed(() => [
+  { label: t('mission.incidents.types.OBSTACLE_DETECTED'), value: 'OBSTACLE_DETECTED' },
+  { label: t('mission.incidents.types.LOW_BATTERY'), value: 'LOW_BATTERY' },
+  { label: t('mission.incidents.types.MOTOR_FAILURE'), value: 'MOTOR_FAILURE' },
+  { label: t('mission.incidents.types.COMMUNICATION_LOSS'), value: 'COMMUNICATION_LOSS' },
+  { label: t('mission.incidents.types.WEATHER_DRIFT'), value: 'WEATHER_DRIFT' },
+  { label: t('mission.incidents.types.MANUAL_ALERT'), value: 'MANUAL_ALERT' }
+])
 
 const severityOptions = Object.values(IncidentSeverity).map(s => ({
   label: s,
@@ -69,7 +69,7 @@ const openDialog = () => {
 
 const onReport = async () => {
   if (!form.value.description.trim()) {
-    reportError.value = 'Debe detallar la descripción de la incidencia'
+    reportError.value = t('mission.incidents.descriptionRequired')
     return
   }
 
@@ -100,10 +100,10 @@ const onReport = async () => {
     <div class="feed-header">
       <div class="feed-title">
         <i class="pi pi-exclamation-triangle text-amber-400"></i>
-        <span>INCIDENCIAS & ALERTAS</span>
+        <span>{{ t('mission.incidents.title') }}</span>
       </div>
       <pv-button
-        label="Reportar Alerta"
+        :label="t('mission.incidents.reportButton')"
         icon="pi pi-plus"
         size="small"
         severity="danger"
@@ -114,7 +114,7 @@ const onReport = async () => {
 
     <div v-if="incidents.length === 0" class="empty-feed">
       <i class="pi pi-shield text-emerald-400"></i>
-      <p>Sin anomalías registradas en este vuelo.</p>
+      <p>{{ t('mission.incidents.empty') }}</p>
     </div>
 
     <div v-else class="feed-list">
@@ -139,7 +139,7 @@ const onReport = async () => {
     <pv-dialog
       v-model:visible="showReportDialog"
       modal
-      header="Reportar Anomalía u Obstáculo en Vuelo"
+      :header="t('mission.incidents.dialogTitle')"
       :style="{ width: '28rem', maxWidth: '95vw' }"
     >
       <div class="dialog-form">
@@ -148,7 +148,7 @@ const onReport = async () => {
         </pv-message>
 
         <div class="form-field">
-          <label class="form-label">Tipo de Evento</label>
+          <label class="form-label">{{ t('mission.incidents.eventType') }}</label>
           <pv-select
             v-model="form.type"
             :options="incidentTypes"
@@ -159,7 +159,7 @@ const onReport = async () => {
         </div>
 
         <div class="form-field">
-          <label class="form-label">Severidad Operativa</label>
+          <label class="form-label">{{ t('mission.incidents.severity') }}</label>
           <pv-select
             v-model="form.severity"
             :options="severityOptions"
@@ -170,25 +170,25 @@ const onReport = async () => {
         </div>
 
         <div class="form-field">
-          <label class="form-label">Descripción del Suceso <span class="required">*</span></label>
+          <label class="form-label">{{ t('mission.incidents.description') }} <span class="required">*</span></label>
           <textarea
             v-model="form.description"
             rows="3"
             class="p-inputtext w-full"
-            placeholder="Ej. Árbol no cartografiado detectado a 3 metros por sensor lidar frontal."
+            :placeholder="t('mission.incidents.descriptionPlaceholder')"
           ></textarea>
         </div>
       </div>
 
       <template #footer>
         <pv-button
-          label="Cancelar"
+          :label="t('mission.incidents.cancel')"
           severity="secondary"
           text
           @click="showReportDialog = false"
         />
         <pv-button
-          label="Registrar Alerta"
+          :label="t('mission.incidents.submit')"
           icon="pi pi-send"
           severity="danger"
           :loading="reporting"

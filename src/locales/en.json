@@ -1057,7 +1057,9 @@
       "operatorPlaceholder": "e.g. Carlos Mendoza",
       "flightParamsTitle": "Autonomous Flight Parameters (MI-004)",
       "altitude": "Flight Altitude (m)",
+      "altitudeHint": "Recommended range: 1.5 - 5.0 m",
       "speed": "Flight Speed (m/s)",
+      "speedHint": "Recommended range: 3.0 - 7.0 m/s",
       "sprayRate": "Spray Rate (L/ha)",
       "overlap": "Swath Overlap (%)",
       "saveAction": "Save Configuration",
@@ -1081,7 +1083,9 @@
       "pause": "Pause",
       "resume": "Resume",
       "complete": "Complete",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "defaultPauseReason": "Paused by operator",
+      "defaultCancelReason": "Cancelled by user"
     },
     "weather": {
       "warningTitle": "Pre-Flight Weather Advisory",
@@ -1094,6 +1098,44 @@
       "title": "Confirm Mission Cancellation",
       "reasonLabel": "Cancellation Reason (MI-006)",
       "reasonPlaceholder": "e.g. Sudden adverse weather / Urgent maintenance"
+    },
+    "monitoring": {
+      "backToMissions": "Back to Missions",
+      "title": "LIVE FLIGHT COCKPIT",
+      "parcel": "Parcel:",
+      "crop": "Crop:",
+      "drone": "Drone:",
+      "pilot": "Pilot:",
+      "simulateFlight": "Simulate Flight",
+      "stopSimulation": "Stop Simulation",
+      "stepNext": "Step +1",
+      "completeMission": "Complete Mission",
+      "weatherTitle": "WEATHER CONDITIONS",
+      "wind": "Wind",
+      "temp": "Temp",
+      "humidity": "Humidity",
+      "lowBatteryAutoAlert": "Automatic alert: Remaining battery {level}%. Safe return to home suggested."
+    },
+    "incidents": {
+      "title": "INCIDENTS & ALERTS",
+      "reportButton": "Report Alert",
+      "empty": "No anomalies recorded during this flight.",
+      "dialogTitle": "Report Flight Anomaly or Obstacle",
+      "eventType": "Event Type",
+      "severity": "Operational Severity",
+      "description": "Incident Description",
+      "descriptionPlaceholder": "e.g. Unmapped tree detected at 3 meters by front LiDAR sensor.",
+      "descriptionRequired": "Incident description is required",
+      "cancel": "Cancel",
+      "submit": "Submit Alert",
+      "types": {
+        "OBSTACLE_DETECTED": "Obstacle detected in flight",
+        "LOW_BATTERY": "Critical battery alert",
+        "MOTOR_FAILURE": "Propulsion / rotor anomaly",
+        "COMMUNICATION_LOSS": "Temporary link loss",
+        "WEATHER_DRIFT": "Unexpected wind drift",
+        "MANUAL_ALERT": "Other operational anomaly"
+      }
     }
   }
 }

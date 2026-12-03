@@ -98,7 +98,7 @@ const onStart = () => {
 const onPause = async () => {
   loading.value = true
   try {
-    await useCases.pauseMission(props.mission.id, { reason: 'Pausa solicitada por operador' })
+    await useCases.pauseMission(props.mission.id, { reason: t('mission.action.defaultPauseReason') })
     emit('action-done')
   } catch (err) {
     errorMessage.value = err.message
@@ -127,7 +127,7 @@ const onCancelPrompt = () => {
 const confirmCancel = async () => {
   loading.value = true
   try {
-    await useCases.cancelMission(props.mission.id, cancelReason.value || 'Cancelado por usuario')
+    await useCases.cancelMission(props.mission.id, cancelReason.value || t('mission.action.defaultCancelReason'))
     showCancelDialog.value = false
     emit('action-done')
   } catch (err) {
