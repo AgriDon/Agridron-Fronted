@@ -103,6 +103,8 @@
     "subtitle": "Gestión y registro de fincas agrícolas",
     "newFarm": "Nueva finca",
     "delete-confirm": "¿Estás seguro de que deseas eliminar esta finca?",
+    "deleteHasParcelsError": "No se puede eliminar esta finca porque aún tiene parcelas asociadas. Desactiva o elimina primero sus parcelas.",
+    "deleteGenericError": "No se pudo eliminar la finca. Inténtalo de nuevo.",
     "cancel": "Cancelar",
     "empty": "No hay fincas registradas",
     "parcelCount": "{count} parcelas",
