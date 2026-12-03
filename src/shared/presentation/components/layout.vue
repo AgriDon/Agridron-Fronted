@@ -80,7 +80,10 @@ watch(() => route.path, () => {
 })
 
 const loadProfile = async () => {
-  if (!iamStore.user?.id) return
+  if (!iamStore.user?.id) {
+    profileOverrides.value = { name: '', role: '', avatar: '' }
+    return
+  }
   try {
     const data = await userService.getCurrentUser(iamStore.user.id)
     if (data) {
@@ -94,6 +97,11 @@ const loadProfile = async () => {
     // Keep authenticated session details when profile endpoint is unavailable.
   }
 }
+
+watch(() => iamStore.user?.id, () => {
+  profileOverrides.value = { name: '', role: '', avatar: '' }
+  loadProfile()
+})
 
 onMounted(() => {
   loadProfile()

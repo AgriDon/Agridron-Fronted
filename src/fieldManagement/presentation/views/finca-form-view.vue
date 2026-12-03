@@ -4,12 +4,16 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
 import { FincaUseCases, FarmValidationError } from '@/fieldManagement/application/finca-use-cases.js'
+import { useIamStore } from '@/iam/application/iam.store.js'
+import { IamApiService } from '@/iam/infrastructure/iam-api.service.js'
 
 const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 
 const useCases = new FincaUseCases()
+const iamStore = useIamStore()
+const iamApi = new IamApiService()
 
 const form = ref({
   name: '',
@@ -19,7 +23,7 @@ const form = ref({
 })
 
 const errors = ref({})
-const users = ref([])
+const ownerDisplayLabel = ref('')
 const loading = ref(true)
 const saving = ref(false)
 const submitError = ref('')
@@ -31,24 +35,12 @@ const titleKey = computed(() =>
   isEditing.value ? 'farm.form.edit-title' : 'farm.form.new-title'
 )
 
-// Users whose id is not in the user collection still own farms in the mock
-// data (ownerId 5, 10, 12 have no matching user). Without this fallback the
-// select would silently show the first user and rewriting the farm would
-// change its owner.
-const ownerOptions = computed(() => {
-  const options = users.value.map(user => ({
-    id: Number(user.id),
-    label: `${user.username} (${user.email})`
-  }))
-
-  const current = form.value.ownerId
-
-  if (current !== null && current !== '' && !options.some(option => option.id === Number(current))) {
-    options.unshift({ id: Number(current), label: t('farm.form.unknownOwner', { id: current }) })
-  }
-
-  return options
-})
+const formatOwnerLabel = (user) => {
+  const name = (user?.fullName || user?.name || '').trim()
+  const email = (user?.email || '').trim()
+  if (name && email) return `${name} (${email})`
+  return name || email
+}
 
 const errorFor = (field) => (errors.value[field] ? t(errors.value[field]) : '')
 
@@ -61,19 +53,38 @@ const applyForm = (farm) => {
   }
 }
 
+const resolveOwnerLabel = async (ownerId) => {
+  const numericId = Number(ownerId)
+  if (!numericId) return ''
+
+  if (iamStore.user && Number(iamStore.user.id) === numericId) {
+    return formatOwnerLabel(iamStore.user) || t('farm.form.unknownOwner', { id: numericId })
+  }
+
+  try {
+    const owner = await iamApi.getUserById(numericId)
+    return formatOwnerLabel(owner) || t('farm.form.unknownOwner', { id: numericId })
+  } catch {
+    return t('farm.form.unknownOwner', { id: numericId })
+  }
+}
+
 const load = async () => {
   loading.value = true
   submitError.value = ''
 
   try {
-    try {
-      users.value = await useCases.listUsers()
-    } catch {
-      users.value = []
-    }
-
     if (isEditing.value) {
-      applyForm(await useCases.getFarm(farmId.value))
+      const farm = await useCases.getFarm(farmId.value)
+      applyForm(farm)
+      ownerDisplayLabel.value = await resolveOwnerLabel(farm.ownerId)
+    } else if (iamStore.user?.id) {
+      form.value.ownerId = Number(iamStore.user.id)
+      ownerDisplayLabel.value =
+        formatOwnerLabel(iamStore.user) ||
+        t('farm.form.unknownOwner', { id: iamStore.user.id })
+    } else {
+      ownerDisplayLabel.value = ''
     }
   } catch (error) {
     submitError.value = error.message
@@ -153,12 +164,11 @@ onMounted(load)
 
       <div class="field">
         <label class="field-label" for="farm-owner">{{ t('farm.form.ownerId') }}</label>
-        <pv-select
+        <pv-input-text
           id="farm-owner"
-          v-model="form.ownerId"
-          :options="ownerOptions"
-          option-label="label"
-          option-value="id"
+          :model-value="ownerDisplayLabel"
+          readonly
+          disabled
           :invalid="!!errors.ownerId"
           class="field-input"
           :placeholder="t('farm.form.selectOwner')"

@@ -118,7 +118,7 @@
       "edit-title": "Editar finca",
       "name": "Nombre",
       "location": "Ubicación",
-      "ownerId": "ID del propietario",
+      "ownerId": "Propietario",
       "image": "URL de imagen",
       "imageHint": "Opcional",
       "create": "Crear",
@@ -251,7 +251,10 @@
     "information": "Información del cultivo",
     "back": "Volver",
     "notFound": "Cultivo no encontrado",
+    "cancel": "Cancelar",
     "delete-confirm": "¿Estás seguro de que deseas eliminar este cultivo?",
+    "deleteAssignedError": "No se puede eliminar este cultivo porque está asignado a una o más parcelas activas. Primero reasigna o desactiva esas parcelas.",
+    "deleteGenericError": "No se pudo eliminar el cultivo. Inténtalo de nuevo.",
     "empty": "No hay cultivos registrados",
     "loading": "Cargando cultivos...",
     "button": {
@@ -266,7 +269,8 @@
       "create": "Crear",
       "update": "Actualizar",
       "error": {
-        "name-required": "El nombre es obligatorio"
+        "name-required": "El nombre es obligatorio",
+        "variety-required": "La variedad es obligatoria"
       }
     }
   },
@@ -858,6 +862,9 @@
       "title": "Información del usuario",
       "name": "Nombre",
       "email": "Correo",
+      "phone": "Teléfono",
+      "noPhone": "No registrado",
+      "emailReadOnlyHint": "El correo electrónico verificado no se puede modificar.",
       "role": "Rol",
       "editBtn": "Editar Perfil",
       "editDialogTitle": "Editar Perfil",

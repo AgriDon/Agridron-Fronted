@@ -997,17 +997,20 @@ const getTypeBadgeSeverity = (type) => {
   margin: 0;
 }
 
+:deep(.btn-primary),
 .btn-primary {
-  background: #10b981 !important;
-  border-color: #10b981 !important;
+  background: var(--agridron-brand, #0e876a) !important;
+  border-color: var(--agridron-brand, #0e876a) !important;
   color: #ffffff !important;
   font-weight: 600;
   border-radius: 8px;
 }
 
-.btn-primary:hover {
-  background: #059669 !important;
-  border-color: #059669 !important;
+:deep(.btn-primary:not(:disabled):hover),
+.btn-primary:not(:disabled):hover {
+  background: #0b6e56 !important;
+  border-color: #0b6e56 !important;
+  color: #ffffff !important;
 }
 
 /* Top KPI Grid */
@@ -1023,9 +1026,9 @@ const getTypeBadgeSeverity = (type) => {
   gap: 1.25rem;
   padding: 1.25rem 1.5rem;
   border-radius: 12px;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  background: var(--p-surface-card, var(--p-content-background));
+  border: 1px solid var(--p-content-border-color, #e2e8f0);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
 
 .kpi-icon-box {
@@ -1039,28 +1042,28 @@ const getTypeBadgeSeverity = (type) => {
 }
 
 .bg-emerald .kpi-icon-box {
-  background: #ecfdf5;
-  color: #059669;
+  background: rgba(16, 185, 129, 0.14);
+  color: #10b981;
 }
 
 .bg-amber .kpi-icon-box {
-  background: #fffbeb;
-  color: #d97706;
+  background: rgba(245, 158, 11, 0.14);
+  color: #f59e0b;
 }
 
 .bg-blue .kpi-icon-box {
-  background: #eff6ff;
-  color: #2563eb;
+  background: rgba(59, 130, 246, 0.14);
+  color: #3b82f6;
 }
 
 .bg-rose .kpi-icon-box {
-  background: #fff1f2;
-  color: #e11d48;
+  background: rgba(244, 63, 94, 0.14);
+  color: #f43f5e;
 }
 
 .bg-slate .kpi-icon-box {
-  background: #f1f5f9;
-  color: #64748b;
+  background: var(--p-content-hover-background, rgba(148, 163, 184, 0.16));
+  color: var(--p-text-muted-color, #64748b);
 }
 
 .kpi-details {
@@ -1071,7 +1074,7 @@ const getTypeBadgeSeverity = (type) => {
 .kpi-label {
   font-size: 0.85rem;
   font-weight: 600;
-  color: #64748b;
+  color: var(--p-text-muted-color, #64748b);
   text-transform: uppercase;
   letter-spacing: 0.03em;
 }
@@ -1079,23 +1082,23 @@ const getTypeBadgeSeverity = (type) => {
 .kpi-value {
   font-size: 1.5rem;
   font-weight: 800;
-  color: #0f172a;
+  color: var(--p-text-color, #0f172a);
   margin-top: 0.2rem;
 }
 
 /* Main Card & Tabs */
 .main-card {
-  background: #ffffff;
+  background: var(--p-surface-card, var(--p-content-background));
   border-radius: 14px;
-  border: 1px solid #e2e8f0;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+  border: 1px solid var(--p-content-border-color, #e2e8f0);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
   overflow: hidden;
 }
 
 .tabs-header {
   display: flex;
-  border-bottom: 1px solid #e2e8f0;
-  background: #f8fafc;
+  border-bottom: 1px solid var(--p-content-border-color, #e2e8f0);
+  background: var(--p-content-hover-background, rgba(148, 163, 184, 0.08));
   padding: 0 1rem;
 }
 
@@ -1108,24 +1111,24 @@ const getTypeBadgeSeverity = (type) => {
   border-bottom: 2px solid transparent;
   font-size: 0.95rem;
   font-weight: 600;
-  color: #64748b;
+  color: var(--p-text-muted-color, #64748b);
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .tab-btn:hover {
-  color: #0f172a;
+  color: var(--p-text-color, #0f172a);
 }
 
 .tab-btn.active {
-  color: #10b981;
-  border-bottom-color: #10b981;
-  background: #ffffff;
+  color: var(--p-primary-color, #10b981);
+  border-bottom-color: var(--p-primary-color, #10b981);
+  background: var(--p-surface-card, var(--p-content-background));
 }
 
 .tab-btn .badge {
-  background: #e2e8f0;
-  color: #475569;
+  background: var(--p-content-border-color, #e2e8f0);
+  color: var(--p-text-color, #475569);
   font-size: 0.75rem;
   padding: 0.15rem 0.5rem;
   border-radius: 999px;
@@ -1133,8 +1136,8 @@ const getTypeBadgeSeverity = (type) => {
 }
 
 .tab-btn.active .badge {
-  background: #d1fae5;
-  color: #047857;
+  background: rgba(14, 135, 106, 0.18);
+  color: var(--p-primary-color, #10b981);
 }
 
 .tab-content {
@@ -1177,7 +1180,7 @@ const getTypeBadgeSeverity = (type) => {
 .filter-caption {
   font-size: 0.82rem;
   font-weight: 700;
-  color: #475569;
+  color: var(--p-text-muted-color, #475569);
 }
 
 .filter-select {
@@ -1191,9 +1194,28 @@ const getTypeBadgeSeverity = (type) => {
   gap: 0.75rem;
 }
 
-/* Table cells */
+/* Table cells & header contrast */
 .table-wrapper {
   overflow-x: auto;
+}
+
+:deep(.custom-table .p-datatable-header-cell),
+:deep(.custom-table .p-datatable-thead > tr > th) {
+  background: var(--p-content-hover-background, rgba(148, 163, 184, 0.12)) !important;
+  color: var(--p-text-color) !important;
+  border-color: var(--p-content-border-color, #e2e8f0) !important;
+  font-weight: 700;
+}
+
+:deep(.custom-table .p-datatable-sortable-column:hover),
+:deep(.custom-table .p-datatable-column-sorted) {
+  background: rgba(14, 135, 106, 0.18) !important;
+  color: var(--p-text-color) !important;
+}
+
+:deep(.custom-table .p-datatable-column-sorted .p-datatable-sort-icon),
+:deep(.custom-table .p-datatable-sortable-column:hover .p-datatable-sort-icon) {
+  color: var(--agridron-brand, #0e876a) !important;
 }
 
 .product-cell {
@@ -1203,12 +1225,12 @@ const getTypeBadgeSeverity = (type) => {
 
 .product-name {
   font-size: 0.95rem;
-  color: #0f172a;
+  color: var(--p-text-color, #0f172a);
 }
 
 .product-id {
   font-size: 0.75rem;
-  color: #94a3b8;
+  color: var(--p-text-muted-color, #94a3b8);
 }
 
 .stock-cell {
@@ -1226,12 +1248,12 @@ const getTypeBadgeSeverity = (type) => {
 
 .current-stock {
   font-weight: 700;
-  color: #0f172a;
+  color: var(--p-text-color, #0f172a);
 }
 
 .min-threshold {
   font-size: 0.78rem;
-  color: #64748b;
+  color: var(--p-text-muted-color, #64748b);
 }
 
 .stock-bar {
@@ -1247,8 +1269,8 @@ const getTypeBadgeSeverity = (type) => {
 
 .units-badge {
   font-weight: 700;
-  color: #334155;
-  background: #f1f5f9;
+  color: var(--p-text-color, #334155);
+  background: var(--p-content-hover-background, #f1f5f9);
   padding: 0.25rem 0.6rem;
   border-radius: 6px;
 }
@@ -1262,7 +1284,7 @@ const getTypeBadgeSeverity = (type) => {
 .empty-state {
   text-align: center;
   padding: 3rem 1rem;
-  color: #94a3b8;
+  color: var(--p-text-muted-color, #94a3b8);
 }
 
 .empty-icon {
@@ -1287,7 +1309,7 @@ const getTypeBadgeSeverity = (type) => {
 .form-label {
   font-size: 0.88rem;
   font-weight: 700;
-  color: #334155;
+  color: var(--p-text-color, #334155);
 }
 
 .form-label.required::after {
@@ -1309,18 +1331,18 @@ const getTypeBadgeSeverity = (type) => {
   width: 100%;
   padding: 0.65rem 0.85rem;
   border-radius: 8px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--p-form-field-border-color, var(--p-content-border-color, #cbd5e1));
   font-size: 0.95rem;
-  color: #0f172a;
-  background: #ffffff;
+  color: var(--p-form-field-color, var(--p-text-color, #0f172a));
+  background: var(--p-form-field-background, var(--p-content-background));
   outline: none;
   transition: border-color 0.2s;
 }
 
 .custom-number-input:focus,
 .custom-date-input:focus {
-  border-color: #10b981;
-  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+  border-color: var(--agridron-brand, #0e876a);
+  box-shadow: 0 0 0 2px rgba(14, 135, 106, 0.22);
 }
 
 .p-error {
@@ -1337,7 +1359,7 @@ const getTypeBadgeSeverity = (type) => {
 
 .restock-intro {
   margin: 0;
-  color: #475569;
+  color: var(--p-text-muted-color, #475569);
   font-size: 0.95rem;
 }
 
@@ -1345,10 +1367,10 @@ const getTypeBadgeSeverity = (type) => {
   display: flex;
   justify-content: space-between;
   padding: 0.75rem 1rem;
-  background: #f8fafc;
+  background: var(--p-content-hover-background, #f8fafc);
   border-radius: 8px;
   font-size: 0.9rem;
-  color: #334155;
+  color: var(--p-text-color, #334155);
 }
 
 .quick-amounts {
@@ -1360,9 +1382,9 @@ const getTypeBadgeSeverity = (type) => {
 .amount-pill {
   flex: 1;
   padding: 0.5rem;
-  background: #ecfdf5;
-  border: 1px solid #a7f3d0;
-  color: #047857;
+  background: rgba(14, 135, 106, 0.14);
+  border: 1px solid rgba(14, 135, 106, 0.45);
+  color: var(--p-text-color, #047857);
   border-radius: 6px;
   font-weight: 600;
   cursor: pointer;
@@ -1370,14 +1392,14 @@ const getTypeBadgeSeverity = (type) => {
 }
 
 .amount-pill:hover {
-  background: #10b981;
+  background: var(--agridron-brand, #0e876a);
   color: #ffffff;
 }
 
 .delete-confirmation {
   text-align: center;
   padding: 1rem 0;
-  color: #334155;
+  color: var(--p-text-color, #334155);
   font-size: 1rem;
 }
 
