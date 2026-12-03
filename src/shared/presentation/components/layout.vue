@@ -65,7 +65,7 @@ const userMenuItems = computed(() => [
   {
     label: t('option.settings'),
     icon: 'pi pi-cog',
-    command: () => router.push('/configuracion')
+    command: () => router.push('/settings')
   },
   { separator: true },
   {
@@ -114,29 +114,40 @@ onMounted(() => {
 
 // Navigation items matching the reference image with respective routes
 const menuItems = computed(() => [
-  { id: 'inicio', label: t('option.home'), icon: 'pi pi-home', to: '/inicio' },
-  { id: 'fincas', label: t('option.farm'), icon: 'pi pi-map', to: '/fincas' },
-  { id: 'parcelas', label: t('option.parcel'), icon: 'pi pi-th-large', to: '/parcelas' },
-  { id: 'cultivos', label: t('option.crop'), icon: 'pi pi-apple', to: '/cultivos' },
+  { id: 'inicio', label: t('option.home'), icon: 'pi pi-home', to: '/home' },
+  { id: 'fincas', label: t('option.farm'), icon: 'pi pi-map', to: '/farms' },
+  { id: 'parcelas', label: t('option.parcel'), icon: 'pi pi-th-large', to: '/parcels' },
+  { id: 'cultivos', label: t('option.crop'), icon: 'pi pi-apple', to: '/crops' },
   { id: 'misiones', label: t('option.missions') || t('option.misiones'), icon: 'pi pi-bullseye', to: '/misiones' },
   { id: 'clima', label: t('weather.history.menu'), icon: 'pi pi-cloud', to: '/clima' },
   { id: 'drones', label: t('option.drone'), icon: 'pi pi-send', to: '/drones' },
-  { id: 'reportes', label: t('option.analytics'), icon: 'pi pi-clipboard', to: '/reportes' },
-  { id: 'inventario', label: t('option.inventory'), icon: 'pi pi-box', to: '/inventario' },
-  { id: 'configuracion', label: t('option.settings'), icon: 'pi pi-cog', to: '/configuracion' }
+  { id: 'reportes', label: t('option.analytics'), icon: 'pi pi-clipboard', to: '/reports' },
+  { id: 'inventario', label: t('option.inventory'), icon: 'pi pi-box', to: '/inventory' },
+  { id: 'configuracion', label: t('option.settings'), icon: 'pi pi-cog', to: '/settings' }
 ])
 
 // Search input query
 const searchQuery = ref('')
 
+const ROUTE_ALIAS_GROUPS = {
+  '/home': ['/home', '/inicio'],
+  '/farms': ['/farms', '/fincas'],
+  '/parcels': ['/parcels', '/parcelas'],
+  '/crops': ['/crops', '/cultivos'],
+  '/reports': ['/reports', '/reportes'],
+  '/inventory': ['/inventory', '/inventario'],
+  '/settings': ['/settings', '/configuracion']
+}
+
 /**
  * Helper to determine whether the route is currently active
  */
 const isRouteActive = (targetPath) => {
-  if (targetPath === '/inicio') {
-    return route.path === '/inicio' || route.path === '/'
+  if (targetPath === '/home' || targetPath === '/inicio') {
+    return route.path === '/home' || route.path === '/inicio' || route.path === '/'
   }
-  return route.path.startsWith(targetPath)
+  const prefixes = ROUTE_ALIAS_GROUPS[targetPath] || [targetPath]
+  return prefixes.some((prefix) => route.path.startsWith(prefix))
 }
 </script>
 
@@ -155,7 +166,7 @@ const isRouteActive = (targetPath) => {
           <i :class="isMobileSidebarOpen ? 'pi pi-times' : 'pi pi-bars'"></i>
         </button>
 
-        <router-link to="/inicio" class="logo-link" @click="closeSidebar">
+        <router-link to="/home" class="logo-link" @click="closeSidebar">
           <img
             src="/Agridron_Logo.png"
             alt="AgriDron Solutions"

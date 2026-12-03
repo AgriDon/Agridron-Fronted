@@ -111,6 +111,11 @@ export class UserProfileApi extends BaseApi {
       return normalizeProfile(apiUser, savedExtras)
     }
 
+    const storedUser = readStoredSessionUser(id)
+    if (storedUser) {
+      return normalizeProfile(storedUser, savedExtras)
+    }
+
     const current = await this.getUserProfile(id)
     return current ? normalizeProfile(current, savedExtras) : { id, ...savedExtras }
   }
