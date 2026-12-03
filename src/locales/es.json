@@ -1057,7 +1057,9 @@
       "operatorPlaceholder": "Ej. Ing. Carlos Mendoza",
       "flightParamsTitle": "Parámetros de Vuelo Autónomo (MI-004)",
       "altitude": "Altitud de Vuelo (m)",
+      "altitudeHint": "Rango recomendado: 1.5 - 5.0 m",
       "speed": "Velocidad de Avance (m/s)",
+      "speedHint": "Rango recomendado: 3.0 - 7.0 m/s",
       "sprayRate": "Tasa de Aspersión (L/ha)",
       "overlap": "Solape de Pasada (%)",
       "saveAction": "Guardar Configuración",
@@ -1081,7 +1083,9 @@
       "pause": "Pausar",
       "resume": "Reanudar",
       "complete": "Completar",
-      "cancel": "Cancelar"
+      "cancel": "Cancelar",
+      "defaultPauseReason": "Pausa solicitada por operador",
+      "defaultCancelReason": "Cancelado por usuario"
     },
     "weather": {
       "warningTitle": "Advertencia Meteorológica Pre-Vuelo",
@@ -1094,6 +1098,44 @@
       "title": "Confirmar Cancelación de Misión",
       "reasonLabel": "Motivo de Cancelación (MI-006)",
       "reasonPlaceholder": "Ej. Cambio climático repentino / Mantenimiento urgente"
+    },
+    "monitoring": {
+      "backToMissions": "Volver a Misiones",
+      "title": "CABINA DE CONTROL EN VIVO",
+      "parcel": "Parcela:",
+      "crop": "Cultivo:",
+      "drone": "Dron:",
+      "pilot": "Piloto:",
+      "simulateFlight": "Simular Vuelo",
+      "stopSimulation": "Detener Simulación",
+      "stepNext": "Paso +1",
+      "completeMission": "Completar Misión",
+      "weatherTitle": "CONDICIONES METEOROLÓGICAS",
+      "wind": "Viento",
+      "temp": "Temp",
+      "humidity": "Humedad",
+      "lowBatteryAutoAlert": "Alerta automática: Batería restante {level}%. Retorno seguro a casa sugerido."
+    },
+    "incidents": {
+      "title": "INCIDENCIAS Y ALERTAS",
+      "reportButton": "Reportar Alerta",
+      "empty": "Sin anomalías registradas en este vuelo.",
+      "dialogTitle": "Reportar Anomalía u Obstáculo en Vuelo",
+      "eventType": "Tipo de Evento",
+      "severity": "Severidad Operativa",
+      "description": "Descripción del Suceso",
+      "descriptionPlaceholder": "Ej. Árbol no cartografiado detectado a 3 metros por sensor lidar frontal.",
+      "descriptionRequired": "Debe detallar la descripción de la incidencia",
+      "cancel": "Cancelar",
+      "submit": "Registrar Alerta",
+      "types": {
+        "OBSTACLE_DETECTED": "Obstáculo detectado en vuelo",
+        "LOW_BATTERY": "Alerta de batería crítica",
+        "MOTOR_FAILURE": "Anomalía de propulsión / rotor",
+        "COMMUNICATION_LOSS": "Pérdida momentánea de enlace",
+        "WEATHER_DRIFT": "Deriva imprevista por viento",
+        "MANUAL_ALERT": "Otra anomalía operativa"
+      }
     }
   }
 }
