@@ -874,7 +874,8 @@
       "save": "Guardar cambios",
       "cancel": "Cancelar",
       "savedSuccess": "Perfil actualizado correctamente.",
-      "saveError": "No se pudo actualizar el perfil."
+      "saveError": "No se pudo actualizar el perfil.",
+      "localStorageHint": "El nombre y teléfono se guardan en el servidor; el avatar y las preferencias se conservan en este navegador."
     },
     "preferences": {
       "title": "Preferencias",
@@ -887,12 +888,29 @@
       "passwordLabel": "Contraseña",
       "passwordChange": "Cambiar contraseña",
       "twoFactor": "Autenticación de dos factores (2FA)",
-      "sessions": "Sesiones activas"
+      "sessions": "Sesiones activas",
+      "changePasswordTitle": "Cambiar contraseña",
+      "currentPassword": "Contraseña actual",
+      "newPassword": "Nueva contraseña",
+      "confirmPassword": "Confirmar nueva contraseña",
+      "passwordMismatch": "Las contraseñas nuevas no coinciden.",
+      "passwordPolicyError": "La nueva contraseña debe tener al menos 8 caracteres, mayúscula, minúscula, número y símbolo.",
+      "passwordEndpointUnavailable": "El cambio de contraseña aún no está habilitado en el servidor de autenticación actual. Contacta al administrador si necesitas restablecer tu acceso.",
+      "emailStatusLabel": "Estado del correo",
+      "verified": "Verificado",
+      "pending": "Pendiente",
+      "signOutBtn": "Cerrar sesión"
     },
     "integrations": {
       "title": "Integraciones y Servicios Externos",
       "weatherService": "Servicio de pronóstico del clima (Open-Meteo)",
-      "connected": "Conectado"
+      "backendService": "API Backend AgriDron",
+      "connected": "Conectado",
+      "checking": "Verificando...",
+      "disconnected": "Sin conexión",
+      "recheckBtn": "Verificar conexión",
+      "lastChecked": "Última verificación",
+      "latency": "{ms} ms"
     }
   },
   "toast": {

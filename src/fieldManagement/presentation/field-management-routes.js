@@ -9,52 +9,60 @@ const cultivoDetailView = () => import('./views/cultivo-detail-view.vue');
 
 export const fieldManagementRoutes = [
     {
-        path: '/fincas',
+        path: '/farms',
+        alias: ['/fincas'],
         name: 'fincas',
         component: fincasView,
-        meta: { title: 'Fincas' }
+        meta: { title: 'Farms', titleKey: 'option.farm' }
     },
     {
-        path: '/fincas/edit/:id?',
+        path: '/farms/edit/:id?',
+        alias: ['/fincas/edit/:id?'],
         name: 'fincas-edit',
         component: fincaFormView,
-        meta: { title: 'Fincas' }
+        meta: { title: 'Farm Form', titleKey: 'option.farm' }
     },
     {
-        path: '/parcelas',
+        path: '/parcels',
+        alias: ['/parcelas'],
         name: 'parcelas',
         component: parcelasView,
-        meta: { title: 'Parcelas' }
+        meta: { title: 'Parcels', titleKey: 'option.parcel' }
     },
     {
-        path: '/parcelas/edit/:id?',
+        path: '/parcels/edit/:id?',
+        alias: ['/parcelas/edit/:id?'],
         name: 'parcelas-edit',
         component: parcelaFormView,
-        meta: { title: 'Parcelas' }
+        meta: { title: 'Parcel Form', titleKey: 'option.parcel' }
     },
     {
-        path: '/parcelas/:id(\\d+)',
+        path: '/parcels/:id(\\d+)',
+        alias: ['/parcelas/:id(\\d+)'],
         name: 'parcela-detail',
         component: parcelaDetailView,
-        meta: { title: 'Parcelas' }
+        meta: { title: 'Parcel Details', titleKey: 'option.parcel' }
     },
     {
-        path: '/cultivos',
+        path: '/crops',
+        alias: ['/cultivos'],
         name: 'cultivos',
         component: cultivoView,
-        meta: { title: 'Cultivos' }
+        meta: { title: 'Crops', titleKey: 'option.crop' }
     },
     {
-        path: '/cultivos/edit/:id?',
+        path: '/crops/edit/:id?',
+        alias: ['/cultivos/edit/:id?'],
         name: 'cultivos-edit',
         component: cultivoFormView,
-        meta: { title: 'Cultivos' }
+        meta: { title: 'Crop Form', titleKey: 'option.crop' }
     },
     {
-        path: '/cultivos/:id(\\d+)',
+        path: '/crops/:id(\\d+)',
+        alias: ['/cultivos/:id(\\d+)'],
         name: 'cultivo-detail',
         component: cultivoDetailView,
-        meta: { title: 'Cultivos' }
+        meta: { title: 'Crop Details', titleKey: 'option.crop' }
     }
 ];
 

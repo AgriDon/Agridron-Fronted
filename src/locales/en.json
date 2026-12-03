@@ -874,7 +874,8 @@
       "save": "Save changes",
       "cancel": "Cancel",
       "savedSuccess": "Profile updated successfully.",
-      "saveError": "Could not update profile."
+      "saveError": "Could not update profile.",
+      "localStorageHint": "Name and phone are saved on the server; avatar and preferences are stored locally in this browser."
     },
     "preferences": {
       "title": "Preferences",
@@ -887,12 +888,29 @@
       "passwordLabel": "Password",
       "passwordChange": "Change password",
       "twoFactor": "Two-factor authentication (2FA)",
-      "sessions": "Active sessions"
+      "sessions": "Active sessions",
+      "changePasswordTitle": "Change password",
+      "currentPassword": "Current password",
+      "newPassword": "New password",
+      "confirmPassword": "Confirm new password",
+      "passwordMismatch": "New passwords do not match.",
+      "passwordPolicyError": "New password must be at least 8 characters and include uppercase, lowercase, number, and symbol.",
+      "passwordEndpointUnavailable": "Password change is not yet enabled on the current authentication server. Contact an administrator if you need to reset your access.",
+      "emailStatusLabel": "Email verification",
+      "verified": "Verified",
+      "pending": "Pending",
+      "signOutBtn": "Sign out"
     },
     "integrations": {
       "title": "Integrations & External Services",
       "weatherService": "Weather Forecast Service (Open-Meteo)",
-      "connected": "Connected"
+      "backendService": "AgriDron Backend API",
+      "connected": "Connected",
+      "checking": "Checking...",
+      "disconnected": "Disconnected",
+      "recheckBtn": "Test connection",
+      "lastChecked": "Last checked",
+      "latency": "{ms} ms"
     }
   },
   "toast": {

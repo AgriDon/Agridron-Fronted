@@ -5,37 +5,42 @@ import { fieldManagementRoutes } from './fieldManagement/presentation/field-mana
 import { flightOperationsRoutes } from './flightOperations/presentation/flight-operations-routes.js'
 import { weatherIntegrationRoutes } from './weatherIntegration/presentation/weather-integration-routes.js'
 import pinia from './pinia.js'
+import i18n from './i18n.js'
 import { useIamStore } from './iam/application/iam.store.js'
 import { setUnauthorizedHandler } from './shared/infrastructure/base-api.js'
 
 const routes = [
   ...iamRoutes,
   {
-    path: '/inicio',
+    path: '/home',
+    alias: ['/inicio'],
     name: 'inicio',
     component: InicioView,
-    meta: { title: 'Inicio' }
+    meta: { title: 'Home', titleKey: 'option.home' }
   },
   ...fieldManagementRoutes,
   ...flightOperationsRoutes,
   ...weatherIntegrationRoutes,
   {
-    path: '/reportes',
+    path: '/reports',
+    alias: ['/reportes'],
     name: 'reportes',
     component: () => import('./reporting/presentation/views/reports-view.vue'),
-    meta: { title: 'Reportes' }
+    meta: { title: 'Reports', titleKey: 'option.analytics' }
   },
   {
-    path: '/inventario',
+    path: '/inventory',
+    alias: ['/inventario'],
     name: 'inventario',
     component: () => import('./inventoryManagement/presentation/views/inventory-view.vue'),
-    meta: { title: 'Inventario' }
+    meta: { title: 'Inventory', titleKey: 'option.inventory' }
   },
   {
-    path: '/configuracion',
+    path: '/settings',
+    alias: ['/configuracion'],
     name: 'configuracion',
     component: () => import('./shared/presentation/views/configuracion-view.vue'),
-    meta: { title: 'Configuración' }
+    meta: { title: 'Settings', titleKey: 'option.settings' }
   },
   {
     path: '/terms',
@@ -49,13 +54,13 @@ const routes = [
   },
   {
     path: '/',
-    redirect: '/inicio'
+    redirect: '/home'
   },
   {
     path: '/:pathMatch(.*)*',
     name: 'not-found',
     component: () => import('./shared/presentation/views/not-found-view.vue'),
-    meta: { title: 'Página no encontrada', public: true }
+    meta: { title: 'Page Not Found', public: true }
   }
 ]
 
@@ -75,7 +80,8 @@ setUnauthorizedHandler(() => {
 /** Global navigation guard enforcing document titles and IAM access rules. */
 router.beforeEach((to) => {
   const baseTitle = 'AgriDron Solutions'
-  document.title = to.meta?.title ? `${baseTitle} - ${to.meta.title}` : baseTitle
+  const routeTitle = to.meta?.titleKey ? i18n.global.t(to.meta.titleKey) : to.meta?.title
+  document.title = routeTitle ? `${baseTitle} - ${routeTitle}` : baseTitle
 
   const iamStore = useIamStore(pinia)
   const isPublicRoute = to.matched.some((record) => Boolean(record.meta?.public))
@@ -84,12 +90,12 @@ router.beforeEach((to) => {
   if (!isPublicRoute && !iamStore.isAuthenticated) {
     return {
       path: '/sign-in',
-      query: to.fullPath && to.fullPath !== '/inicio' ? { redirect: to.fullPath } : undefined
+      query: to.fullPath && to.fullPath !== '/home' && to.fullPath !== '/inicio' ? { redirect: to.fullPath } : undefined
     }
   }
 
   if (isGuestOnlyRoute && iamStore.isAuthenticated) {
-    return { path: '/inicio' }
+    return { path: '/home' }
   }
 
   return true

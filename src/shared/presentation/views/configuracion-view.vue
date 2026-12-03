@@ -1,11 +1,13 @@
 <script setup>
 import { ref, computed, onMounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
 import { useToast } from 'primevue/usetoast'
 import { UserProfileService } from '@/shared/application/user-profile-service.js'
 import { useIamStore } from '@/iam/application/iam.store.js'
 
 const { t } = useI18n()
+const router = useRouter()
 const toast = useToast()
 const userService = new UserProfileService()
 const iamStore = useIamStore()
@@ -192,6 +194,139 @@ const handlePreferenceChange = async () => {
   }
 }
 
+// Security: change password dialog & sign out
+const showPasswordDialog = ref(false)
+const passwordForm = ref({
+  currentPassword: '',
+  newPassword: '',
+  confirmPassword: ''
+})
+const passwordError = ref('')
+
+const openChangePasswordModal = () => {
+  passwordForm.value = {
+    currentPassword: '',
+    newPassword: '',
+    confirmPassword: ''
+  }
+  passwordError.value = ''
+  showPasswordDialog.value = true
+}
+
+const isStrongPassword = (value) =>
+  value.length >= 8 &&
+  /[A-Z]/.test(value) &&
+  /[a-z]/.test(value) &&
+  /[0-9]/.test(value) &&
+  /[^A-Za-z0-9]/.test(value)
+
+const handleChangePassword = () => {
+  passwordError.value = ''
+
+  if (passwordForm.value.newPassword !== passwordForm.value.confirmPassword) {
+    passwordError.value = t('settings.security.passwordMismatch')
+    return
+  }
+
+  if (!isStrongPassword(passwordForm.value.newPassword)) {
+    passwordError.value = t('settings.security.passwordPolicyError')
+    return
+  }
+
+  // AuthenticationController does not yet expose a password-update endpoint.
+  passwordError.value = t('settings.security.passwordEndpointUnavailable')
+}
+
+const handleSignOut = async () => {
+  await iamStore.signOut()
+  await router.replace('/sign-in')
+}
+
+// Integrations: live connectivity checks
+const checkingIntegrations = ref(false)
+const weatherIntegration = ref({ status: 'checking', latencyMs: null, lastChecked: '' })
+const backendIntegration = ref({ status: 'checking', latencyMs: null, lastChecked: '' })
+
+const integrationTagSeverity = (status) => {
+  if (status === 'connected') return 'success'
+  if (status === 'checking') return 'info'
+  return 'danger'
+}
+
+const integrationStatusLabel = (status) => {
+  if (status === 'connected') return t('settings.integrations.connected')
+  if (status === 'checking') return t('settings.integrations.checking')
+  return t('settings.integrations.disconnected')
+}
+
+const pingWeatherService = async () => {
+  const start = performance.now()
+  const controller = new AbortController()
+  const timeoutId = setTimeout(() => controller.abort(), 6000)
+
+  try {
+    const response = await fetch(
+      'https://api.open-meteo.com/v1/forecast?latitude=-12.0464&longitude=-77.0428&current=temperature_2m',
+      { signal: controller.signal }
+    )
+    const latencyMs = Math.round(performance.now() - start)
+    return {
+      status: response.ok ? 'connected' : 'disconnected',
+      latencyMs,
+      lastChecked: new Date().toLocaleTimeString()
+    }
+  } catch {
+    return {
+      status: 'disconnected',
+      latencyMs: null,
+      lastChecked: new Date().toLocaleTimeString()
+    }
+  } finally {
+    clearTimeout(timeoutId)
+  }
+}
+
+const pingBackendService = async () => {
+  const userId = iamStore.user?.id || user.value.id
+  const start = performance.now()
+  try {
+    const profile = userId ? await userService.getCurrentUser(userId) : null
+    const latencyMs = Math.round(performance.now() - start)
+    return {
+      status: profile?.id ? 'connected' : 'disconnected',
+      latencyMs,
+      lastChecked: new Date().toLocaleTimeString()
+    }
+  } catch {
+    return {
+      status: 'disconnected',
+      latencyMs: null,
+      lastChecked: new Date().toLocaleTimeString()
+    }
+  }
+}
+
+const checkIntegrations = async () => {
+  if (checkingIntegrations.value) return
+  checkingIntegrations.value = true
+  weatherIntegration.value = { ...weatherIntegration.value, status: 'checking' }
+  backendIntegration.value = { ...backendIntegration.value, status: 'checking' }
+
+  const [weatherResult, backendResult] = await Promise.all([
+    pingWeatherService(),
+    pingBackendService()
+  ])
+  weatherIntegration.value = weatherResult
+  backendIntegration.value = backendResult
+  checkingIntegrations.value = false
+}
+
+watch(activeTab, (tab) => {
+  if (tab === 'integraciones') {
+    checkIntegrations()
+  }
+})
+
 onMounted(loadUser)
 </script>
 
@@ -313,6 +448,7 @@ onMounted(loadUser)
                 />
               </div>
             </div>
+            <p class="field-hint mt-3">{{ t('settings.profile.localStorageHint') }}</p>
           </div>
         </section>
 
@@ -339,27 +475,158 @@ onMounted(loadUser)
           <p class="tab-placeholder-desc">
             {{ t('settings.security.title') }}
           </p>
-          <div class="security-box">
-            <p><strong>{{ t('settings.security.passwordLabel') }}:</strong> ••••••••••••</p>
-            <pv-button :label="t('settings.security.passwordChange')" severity="secondary" outlined size="small" />
+
+          <div class="security-list">
+            <div class="security-box">
+              <p><strong>{{ t('settings.security.passwordLabel') }}:</strong> ••••••••••••</p>
+              <pv-button
+                :label="t('settings.security.passwordChange')"
+                severity="secondary"
+                outlined
+                size="small"
+                type="button"
+                @click="openChangePasswordModal"
+              />
+            </div>
+
+            <div class="security-box">
+              <p><strong>{{ t('settings.security.emailStatusLabel') }}:</strong></p>
+              <pv-tag
+                :severity="iamStore.user?.emailVerified ? 'success' : 'warn'"
+                :value="iamStore.user?.emailVerified ? t('settings.security.verified') : t('settings.security.pending')"
+              />
+            </div>
+
+            <div class="security-box">
+              <p><strong>{{ t('settings.security.sessions') }}:</strong> {{ user.email || '—' }}</p>
+              <pv-button
+                :label="t('settings.security.signOutBtn')"
+                icon="pi pi-sign-out"
+                severity="danger"
+                outlined
+                size="small"
+                type="button"
+                @click="handleSignOut"
+              />
+            </div>
           </div>
         </section>
 
         <!-- Tab: Integraciones -->
         <section v-else-if="activeTab === 'integraciones'" class="tab-content">
-          <h2 class="section-title">{{ t('settings.integrations.title') }}</h2>
-          <p class="tab-placeholder-desc">
-            {{ t('settings.integrations.title') }}
-          </p>
-          <div class="integration-item">
+          <div class="integrations-header">
             <div>
-              <strong>{{ t('settings.integrations.weatherService') }}:</strong> {{ t('settings.integrations.connected') }}
+              <h2 class="section-title">{{ t('settings.integrations.title') }}</h2>
+              <p class="tab-placeholder-desc">
+                {{ t('settings.integrations.title') }}
+              </p>
             </div>
-            <pv-tag severity="success" :value="t('settings.integrations.connected')" />
+            <pv-button
+              :label="t('settings.integrations.recheckBtn')"
+              icon="pi pi-refresh"
+              severity="secondary"
+              outlined
+              size="small"
+              type="button"
+              :loading="checkingIntegrations"
+              @click="checkIntegrations"
+            />
+          </div>
+
+          <div class="security-list">
+            <div class="integration-item">
+              <div class="integration-meta">
+                <strong>{{ t('settings.integrations.weatherService') }}</strong>
+                <small v-if="weatherIntegration.lastChecked" class="field-hint">
+                  {{ t('settings.integrations.lastChecked') }}: {{ weatherIntegration.lastChecked }}
+                  <span v-if="weatherIntegration.latencyMs !== null">
+                    ({{ t('settings.integrations.latency', { ms: weatherIntegration.latencyMs }) }})
+                  </span>
+                </small>
+              </div>
+              <pv-tag
+                :severity="integrationTagSeverity(weatherIntegration.status)"
+                :value="integrationStatusLabel(weatherIntegration.status)"
+              />
+            </div>
+
+            <div class="integration-item">
+              <div class="integration-meta">
+                <strong>{{ t('settings.integrations.backendService') }}</strong>
+                <small v-if="backendIntegration.lastChecked" class="field-hint">
+                  {{ t('settings.integrations.lastChecked') }}: {{ backendIntegration.lastChecked }}
+                  <span v-if="backendIntegration.latencyMs !== null">
+                    ({{ t('settings.integrations.latency', { ms: backendIntegration.latencyMs }) }})
+                  </span>
+                </small>
+              </div>
+              <pv-tag
+                :severity="integrationTagSeverity(backendIntegration.status)"
+                :value="integrationStatusLabel(backendIntegration.status)"
+              />
+            </div>
           </div>
         </section>
       </main>
     </div>
+
+    <!-- Change Password Dialog -->
+    <pv-dialog
+      v-model:visible="showPasswordDialog"
+      modal
+      :header="t('settings.security.changePasswordTitle')"
+      :style="{ width: '28rem' }"
+    >
+      <form class="edit-profile-form" @submit.prevent="handleChangePassword">
+        <pv-message v-if="passwordError" severity="warn" :closable="false">
+          {{ passwordError }}
+        </pv-message>
+
+        <div class="form-group">
+          <label for="current-password">{{ t('settings.security.currentPassword') }}</label>
+          <pv-input-text
+            id="current-password"
+            v-model="passwordForm.currentPassword"
+            type="password"
+            required
+            class="w-full"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="new-password">{{ t('settings.security.newPassword') }}</label>
+          <pv-input-text
+            id="new-password"
+            v-model="passwordForm.newPassword"
+            type="password"
+            required
+            class="w-full"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="confirm-password">{{ t('settings.security.confirmPassword') }}</label>
+          <pv-input-text
+            id="confirm-password"
+            v-model="passwordForm.confirmPassword"
+            type="password"
+            required
+            class="w-full"
+          />
+        </div>
+
+        <div class="dialog-actions">
+          <pv-button
+            :label="t('settings.profile.cancel')"
+            type="button"
+            text
+            severity="secondary"
+            @click="showPasswordDialog = false"
+          />
+          <pv-button :label="t('settings.security.passwordChange')" type="submit" />
+        </div>
+      </form>
+    </pv-dialog>
 
     <!-- Edit Profile Dialog (HU AU-005) -->
     <pv-dialog
@@ -636,17 +903,40 @@ onMounted(loadUser)
   font-size: 0.95rem;
 }
 
+.security-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  max-width: 580px;
+}
+
+.integrations-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: 580px;
+  flex-wrap: wrap;
+}
+
+.integration-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
 .security-box,
 .integration-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 1rem;
   padding: 1rem 1.25rem;
   background: var(--p-content-hover-background, #f9fafb);
   border: 1px solid var(--p-content-border-color, #e5e7eb);
   color: var(--p-text-color);
   border-radius: 8px;
-  max-width: 550px;
+  max-width: 580px;
 }
 
 /* Responsiveness */
