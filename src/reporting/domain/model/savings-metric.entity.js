@@ -18,21 +18,21 @@ export class SavingsMetricEntity {
     treatedHectares = 0,
     totalFlightHours = 0,
     waterSavedLiters = 0,
-    waterSavingsPercent = 90,
+    waterSavingsPercent = 0,
     chemicalSavedLiters = 0,
-    chemicalSavingsPercent = 30,
+    chemicalSavingsPercent = 0,
     costSavedUsd = 0,
-    averageTimePerHectareMin = 15,
+    averageTimePerHectareMin = 0,
     completedMissionsCount = 0
   } = {}) {
     this.treatedHectares = Number(treatedHectares) || 0
     this.totalFlightHours = Number(totalFlightHours) || 0
     this.waterSavedLiters = Number(waterSavedLiters) || 0
-    this.waterSavingsPercent = Number(waterSavingsPercent) || 90
+    this.waterSavingsPercent = Number(waterSavingsPercent) || 0
     this.chemicalSavedLiters = Number(chemicalSavedLiters) || 0
-    this.chemicalSavingsPercent = Number(chemicalSavingsPercent) || 30
+    this.chemicalSavingsPercent = Number(chemicalSavingsPercent) || 0
     this.costSavedUsd = Number(costSavedUsd) || 0
-    this.averageTimePerHectareMin = Number(averageTimePerHectareMin) || 15
+    this.averageTimePerHectareMin = Number(averageTimePerHectareMin) || 0
     this.completedMissionsCount = Number(completedMissionsCount) || 0
   }
 }

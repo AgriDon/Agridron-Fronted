@@ -22,8 +22,7 @@ const loading = ref(false)
 const errorMessage = ref('')
 
 // Date filter states
-// Pre-populate with typical range or allow range selection
-const dateRange = ref('01/04/2025 - 30/04/2025')
+const dateRange = ref('')
 const startDate = ref(null)
 const endDate = ref(null)
 
@@ -31,21 +30,27 @@ const endDate = ref(null)
 const reportModalVisible = ref(false)
 const selectedReport = ref(null)
 
-const loadData = async () => {
+const toIsoDateParam = (date) => {
+  if (!date || isNaN(date.getTime())) return undefined
+  return date.toISOString().slice(0, 10)
+}
+
+const loadData = async (params = {}) => {
   loading.value = true
   errorMessage.value = ''
 
   try {
-    const [missionList, supplyList] = await Promise.all([
-      useCases.getMissionHistory(),
-      useCases.getSupplyUsage()
+    const [missionList, supplyList, indicators] = await Promise.all([
+      useCases.getMissionHistory(params),
+      useCases.getSupplyUsage(params),
+      useCases.getSavingsMetrics(params)
     ])
 
     missions.value = missionList
     supplies.value = supplyList
-    savingsMetrics.value = await useCases.getSavingsMetrics(missionList)
+    savingsMetrics.value = indicators
   } catch (error) {
-    errorMessage.value = error.message || 'Error cargando datos de reportes.'
+    errorMessage.value = error.message || t('reports.loadError')
   } finally {
     loading.value = false
   }
@@ -59,8 +64,7 @@ const filteredMissions = computed(() => {
   return useCases.filterByDateRange(missions.value, startDate.value, endDate.value)
 })
 
-const applyDateFilter = () => {
-  // If user entered dates in "DD/MM/YYYY - DD/MM/YYYY" format
+const applyDateFilter = async () => {
   if (dateRange.value && dateRange.value.includes('-')) {
     const parts = dateRange.value.split('-').map(p => p.trim())
     if (parts[0] && parts[1]) {
@@ -78,6 +82,10 @@ const applyDateFilter = () => {
       if (!isNaN(s.getTime()) && !isNaN(e.getTime())) {
         startDate.value = s
         endDate.value = e
+        await loadData({
+          from: toIsoDateParam(s),
+          to: toIsoDateParam(e)
+        })
         return
       }
     }
@@ -87,6 +95,7 @@ const applyDateFilter = () => {
   if (!dateRange.value) {
     startDate.value = null
     endDate.value = null
+    await loadData()
   }
 }
 
@@ -107,7 +116,7 @@ onMounted(loadData)
       </header>
 
       <!-- Subnav / Tab switcher buttons matching mockup -->
-      <nav class="tabs-nav" aria-label="Tabs de reportes">
+      <nav class="tabs-nav" :aria-label="t('reports.tabs.ariaLabel')">
         <button
           type="button"
           class="tab-btn"
@@ -143,7 +152,7 @@ onMounted(loadData)
             v-model="dateRange"
             type="text"
             class="filter-date-input"
-            placeholder="01/04/2025 - 30/04/2025"
+            :placeholder="t('reports.filter.datePlaceholder')"
             @keyup.enter="applyDateFilter"
           />
         </div>
@@ -165,7 +174,7 @@ onMounted(loadData)
       <!-- Main Panels according to active tab -->
       <main class="tab-panel-container">
         <!-- Tab 1: Misiones -->
-        <section v-if="activeTab === 'missions'" aria-label="Historial de Misiones">
+        <section v-if="activeTab === 'missions'" :aria-label="t('reports.tabs.missions')">
           <mission-history-table
             :missions="filteredMissions"
             :loading="loading"
@@ -174,7 +183,7 @@ onMounted(loadData)
         </section>
 
         <!-- Tab 2: Uso de insumos -->
-        <section v-else-if="activeTab === 'supplies'" aria-label="Uso de Insumos">
+        <section v-else-if="activeTab === 'supplies'" :aria-label="t('reports.tabs.supplies')">
           <supplies-usage-panel
             :supplies="supplies"
             :loading="loading"
@@ -182,7 +191,7 @@ onMounted(loadData)
         </section>
 
         <!-- Tab 3: Ahorros -->
-        <section v-else-if="activeTab === 'savings'" aria-label="Métricas de Ahorros">
+        <section v-else-if="activeTab === 'savings'" :aria-label="t('reports.tabs.savings')">
           <savings-metrics-panel
             :metrics="savingsMetrics"
             :loading="loading"

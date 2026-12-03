@@ -1,9 +1,8 @@
 import { ReportingApi } from './reporting-api.js'
 import { MissionReportAssembler } from './mission-report-assembler.js'
-import { SavingsMetricEntity } from '../domain/model/savings-metric.entity.js'
 
 /**
- * Service orchestrating reporting queries and converting raw data to domain entities.
+ * Service orchestrating reporting queries against AnalyticsReporting backend endpoints.
  */
 export class ReportingService {
   /** @type {ReportingApi} */
@@ -18,52 +17,32 @@ export class ReportingService {
   }
 
   /**
-   * Fetch all mission reports with parcel data resolved
+   * Fetch all technical mission reports from /api/v1/mission-reports
+   * @param {Object} [params]
    * @returns {Promise<import('../domain/model/mission-report.entity.js').MissionReportEntity[]>}
    */
-  async getMissionHistory() {
-    const [missions, parcels] = await Promise.all([
-      this.#api.getMissions(),
-      this.#api.getParcels().catch(() => [])
-    ])
-
-    return this.#assembler.toEntitiesFromMissions(missions, parcels)
+  async getMissionHistory(params = {}) {
+    const reports = await this.#api.getMissionReports(params)
+    return this.#assembler.toEntitiesFromMissionReports(reports)
   }
 
   /**
-   * Fetch agrochemical consumption records
+   * Fetch agrochemical consumption records from /api/v1/operational-metrics
+   * @param {Object} [params]
    * @returns {Promise<import('../domain/model/supply-usage.entity.js').SupplyUsageEntity[]>}
    */
-  async getSupplyUsage() {
-    const chemicals = await this.#api.getChemicals()
-    return this.#assembler.toSupplyEntities(chemicals)
+  async getSupplyUsage(params = {}) {
+    const metrics = await this.#api.getOperationalMetrics(params)
+    return this.#assembler.toSupplyEntities(metrics?.supplyUsage || [])
   }
 
   /**
-   * Calculate or fetch operational and efficiency savings metrics
-   * @param {import('../domain/model/mission-report.entity.js').MissionReportEntity[]} [missions]
-   * @returns {Promise<SavingsMetricEntity>}
+   * Fetch operational and efficiency savings indicators from /api/v1/performance-indicators
+   * @param {Object} [params]
+   * @returns {Promise<import('../domain/model/savings-metric.entity.js').SavingsMetricEntity>}
    */
-  async getSavingsMetrics(missions = []) {
-    const indicators = await this.#api.getPerformanceIndicators().catch(() => [])
-
-    const treatedHectares = missions.reduce((acc, m) => acc + (m.area || 0), 0) || 28.5
-    const totalFlightHours = Math.round((treatedHectares * 0.45) * 10) / 10
-    const waterSavedLiters = Math.round(treatedHectares * 180) // 180 L saved per ha vs manual spraying (90% reduction)
-    const chemicalSavedLiters = Math.round(treatedHectares * 0.8 * 10) / 10 // ~30% chemical reduction
-    const costSavedUsd = Math.round(treatedHectares * 42) // Estimated cost savings per hectare
-    const completedCount = missions.filter(m => m.isCompleted()).length || missions.length
-
-    return new SavingsMetricEntity({
-      treatedHectares: Math.round(treatedHectares * 10) / 10,
-      totalFlightHours,
-      waterSavedLiters,
-      waterSavingsPercent: 90,
-      chemicalSavedLiters,
-      chemicalSavingsPercent: 30,
-      costSavedUsd,
-      averageTimePerHectareMin: 14,
-      completedMissionsCount: completedCount
-    })
+  async getSavingsMetrics(params = {}) {
+    const indicators = await this.#api.getPerformanceIndicators(params)
+    return this.#assembler.toSavingsMetricEntity(indicators)
   }
 }

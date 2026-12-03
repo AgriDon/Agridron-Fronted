@@ -12,6 +12,7 @@ export class MissionReportEntity {
    * @param {string} [params.crop]
    * @param {string} [params.date]
    * @param {string} [params.status]
+   * @param {string} [params.missionStatus]
    * @param {number} [params.area]
    * @param {string} [params.operator]
    * @param {string} [params.treatmentType]
@@ -20,6 +21,9 @@ export class MissionReportEntity {
    * @param {number} [params.appliedVolume]
    * @param {number} [params.progress]
    * @param {string} [params.observations]
+   * @param {string|null} [params.startedAt]
+   * @param {string|null} [params.completedAt]
+   * @param {number} [params.flightHours]
    */
   constructor({
     id,
@@ -29,15 +33,19 @@ export class MissionReportEntity {
     parcelName = '',
     crop = '',
     date = '',
-    status = 'Completado',
+    status = 'COMPLETED',
+    missionStatus = '',
     area = 0,
     operator = '',
     treatmentType = '',
     product = '',
     dose = '',
     appliedVolume = 0,
-    progress = 100,
-    observations = ''
+    progress = 0,
+    observations = '',
+    startedAt = null,
+    completedAt = null,
+    flightHours = 0
   } = {}) {
     this.id = id
     this.code = code || `M${missionId || id}-00${id}`
@@ -47,6 +55,7 @@ export class MissionReportEntity {
     this.crop = crop
     this.date = date
     this.status = status
+    this.missionStatus = missionStatus
     this.area = Number(area) || 0
     this.operator = operator
     this.treatmentType = treatmentType
@@ -55,6 +64,9 @@ export class MissionReportEntity {
     this.appliedVolume = Number(appliedVolume) || 0
     this.progress = Number(progress) || 0
     this.observations = observations
+    this.startedAt = startedAt
+    this.completedAt = completedAt
+    this.flightHours = Number(flightHours) || 0
   }
 
   isCompleted() {
@@ -71,5 +83,9 @@ export class MissionReportEntity {
       this.status === 'Programada' ||
       this.status === 'PLANNED'
     )
+  }
+
+  isCancelled() {
+    return this.status === 'CANCELLED'
   }
 }
