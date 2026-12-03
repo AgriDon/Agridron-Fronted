@@ -46,6 +46,13 @@ const goToPage = (page) => {
   }
 }
 
+const formatStatus = (mission) => {
+  if (mission.isCompleted()) return t('reports.status.completed')
+  if (mission.isInProgress()) return t('reports.status.inProgress')
+  if (mission.isCancelled()) return t('reports.status.cancelled')
+  return t('reports.status.planned')
+}
+
 const formatDate = (dateStr) => {
   if (!dateStr) return '-'
   const d = new Date(dateStr)
@@ -99,12 +106,13 @@ const formatDate = (dateStr) => {
               <span
                 class="status-pill"
                 :class="{
-                  'status-completed': mission.status === 'Completado' || mission.status === 'COMPLETED',
-                  'status-active': mission.status === 'En curso' || mission.status === 'IN_PROGRESS',
-                  'status-scheduled': mission.status === 'Programado' || mission.status === 'Programada' || mission.status === 'PLANNED'
+                  'status-completed': mission.isCompleted(),
+                  'status-active': mission.isInProgress(),
+                  'status-scheduled': mission.isScheduled(),
+                  'status-cancelled': mission.isCancelled()
                 }"
               >
-                {{ mission.status }}
+                {{ formatStatus(mission) }}
               </span>
             </td>
             <td class="col-area">{{ mission.area }}</td>
@@ -115,7 +123,7 @@ const formatDate = (dateStr) => {
                 rounded
                 severity="success"
                 :title="t('reports.table.viewReport')"
-                aria-label="Ver reporte"
+                :aria-label="t('reports.table.viewReport')"
                 @click.stop="openReport(mission)"
               />
             </td>
@@ -252,6 +260,10 @@ const formatDate = (dateStr) => {
 
 .status-scheduled {
   color: #854d0e;
+}
+
+.status-cancelled {
+  color: #b91c1c;
 }
 
 .custom-pagination {

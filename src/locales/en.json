@@ -785,14 +785,22 @@
     "title": "Reports and History",
     "subtitle": "Performance analysis, harvests and operational reports",
     "empty": "No missions recorded for the selected period.",
+    "loadError": "Error loading report data.",
     "tabs": {
+      "ariaLabel": "Report tabs",
       "missions": "Missions",
       "supplies": "Supply usage",
       "savings": "Savings"
     },
     "filter": {
       "button": "Filter",
-      "datePlaceholder": "01/04/2025 - 30/04/2025"
+      "datePlaceholder": "DD/MM/YYYY - DD/MM/YYYY"
+    },
+    "status": {
+      "completed": "Completed",
+      "inProgress": "In Progress",
+      "planned": "Planned",
+      "cancelled": "Cancelled"
     },
     "table": {
       "id": "ID",
@@ -817,9 +825,11 @@
       "coverageTitle": "Telemetry & Coverage",
       "defaultObservation": "Fumigation operation completed successfully. Uniform coverage and compliance with phytosanitary standards.",
       "progress": "Progress",
-      "precision": "Precision",
-      "drift": "Drift",
+      "flightHours": "Flight hours",
+      "completedAt": "Completed at",
       "close": "Close",
+      "share": "Share",
+      "sharedCopied": "Summary copied to clipboard",
       "exportPdf": "Export PDF"
     },
     "supplies": {

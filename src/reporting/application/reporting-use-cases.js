@@ -13,10 +13,11 @@ export class ReportingUseCases {
 
   /**
    * Loads full mission report history
+   * @param {Object} [params]
    * @returns {Promise<import('../domain/model/mission-report.entity.js').MissionReportEntity[]>}
    */
-  async getMissionHistory() {
-    return await this.#service.getMissionHistory()
+  async getMissionHistory(params = {}) {
+    return await this.#service.getMissionHistory(params)
   }
 
   /**
@@ -42,18 +43,19 @@ export class ReportingUseCases {
 
   /**
    * Loads agrochemical usage records
+   * @param {Object} [params]
    * @returns {Promise<import('../domain/model/supply-usage.entity.js').SupplyUsageEntity[]>}
    */
-  async getSupplyUsage() {
-    return await this.#service.getSupplyUsage()
+  async getSupplyUsage(params = {}) {
+    return await this.#service.getSupplyUsage(params)
   }
 
   /**
    * Loads economic and operational savings metrics
-   * @param {import('../domain/model/mission-report.entity.js').MissionReportEntity[]} [missions]
+   * @param {Object} [params]
    * @returns {Promise<import('../domain/model/savings-metric.entity.js').SavingsMetricEntity>}
    */
-  async getSavingsMetrics(missions = []) {
-    return await this.#service.getSavingsMetrics(missions)
+  async getSavingsMetrics(params = {}) {
+    return await this.#service.getSavingsMetrics(params)
   }
 }

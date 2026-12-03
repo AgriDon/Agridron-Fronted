@@ -785,14 +785,22 @@
     "title": "Reportes e Historial",
     "subtitle": "Análisis de rendimiento, cosechas y reportes operativos",
     "empty": "No hay misiones registradas para el periodo seleccionado.",
+    "loadError": "Error cargando datos de reportes.",
     "tabs": {
+      "ariaLabel": "Pestañas de reportes",
       "missions": "Misiones",
       "supplies": "Uso de insumos",
       "savings": "Ahorros"
     },
     "filter": {
       "button": "Filtrar",
-      "datePlaceholder": "01/04/2025 - 30/04/2025"
+      "datePlaceholder": "DD/MM/YYYY - DD/MM/YYYY"
+    },
+    "status": {
+      "completed": "Completado",
+      "inProgress": "En curso",
+      "planned": "Programado",
+      "cancelled": "Cancelado"
     },
     "table": {
       "id": "ID",
@@ -804,7 +812,7 @@
       "viewReport": "Ver informe fitosanitario"
     },
     "pagination": {
-      "next": "Next"
+      "next": "Siguiente"
     },
     "dialog": {
       "title": "Informe Técnico de Servicio Fitosanitario",
@@ -817,9 +825,11 @@
       "coverageTitle": "Telemetría y cobertura",
       "defaultObservation": "Operación de fumigación completada con éxito. Cobertura uniforme y cumplimiento de estándares fitosanitarios.",
       "progress": "Avance",
-      "precision": "Precisión",
-      "drift": "Deriva",
+      "flightHours": "Horas de vuelo",
+      "completedAt": "Finalizada el",
       "close": "Cerrar",
+      "share": "Compartir",
+      "sharedCopied": "Resumen copiado al portapapeles",
       "exportPdf": "Exportar PDF"
     },
     "supplies": {
