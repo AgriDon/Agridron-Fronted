@@ -83,6 +83,7 @@ const onStart = () => {
     loading.value = true
     try {
       await useCases.startMission(props.mission.id)
+      weatherStore.recordMissionWeather(props.mission)
       emit('action-done')
       // Immediately navigate to live cockpit
       router.push({ name: 'mision-monitoreo', params: { id: props.mission.id } })

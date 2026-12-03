@@ -329,6 +329,25 @@
       "HIGH": "High",
       "MEDIUM": "Medium",
       "LOW": "Low"
+    },
+    "alertLevel": {
+      "FAVORABLE": "Favorable",
+      "MEDIUM": "Medium alert",
+      "HIGH": "High alert"
+    },
+    "history": {
+      "menu": "Weather history",
+      "title": "Weather history",
+      "subtitle": "Weather recorded when each mission was started",
+      "dateRange": "Date range",
+      "alertLevel": "Alert level",
+      "clearFilters": "Clear filters",
+      "mission": "Mission",
+      "parcel": "Parcel",
+      "recordedAt": "Date and time",
+      "status": "Status",
+      "seeMission": "See mission detail",
+      "empty": "There are no weather records."
     }
   },
   "analytics": {

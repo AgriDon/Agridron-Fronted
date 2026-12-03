@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import InicioView from './shared/presentation/views/inicio-view.vue'
 import { fieldManagementRoutes } from './fieldManagement/presentation/field-management-routes.js'
 import { flightOperationsRoutes } from './flightOperations/presentation/flight-operations-routes.js'
+import { weatherIntegrationRoutes } from './weatherIntegration/presentation/weather-integration-routes.js'
 
 const routes = [
   {
@@ -12,6 +13,7 @@ const routes = [
   },
   ...fieldManagementRoutes,
   ...flightOperationsRoutes,
+  ...weatherIntegrationRoutes,
   {
     path: '/reportes',
     name: 'reportes',

@@ -40,7 +40,8 @@ const variables = {
 
   VITE_WEATHER_API_BASE_URL: import.meta.env.VITE_WEATHER_API_BASE_URL,
   VITE_WEATHER_ENDPOINT_PATH: import.meta.env.VITE_WEATHER_ENDPOINT_PATH,
-  VITE_REVERSE_GEOCODING_URL: import.meta.env.VITE_REVERSE_GEOCODING_URL
+  VITE_REVERSE_GEOCODING_URL: import.meta.env.VITE_REVERSE_GEOCODING_URL,
+  VITE_WEATHER_RECORDS_ENDPOINT_PATH: import.meta.env.VITE_WEATHER_RECORDS_ENDPOINT_PATH
 }
 
 // Report every missing variable at once: failing on the first one hides the rest.
@@ -96,7 +97,8 @@ export const ENDPOINTS = {
   performanceIndicators: variables.VITE_PERFORMANCE_INDICATORS_ENDPOINT_PATH,
 
   // Weather (joined with WEATHER_API_BASE_URL, not with API_BASE_URL)
-  weather: variables.VITE_WEATHER_ENDPOINT_PATH
+  weather: variables.VITE_WEATHER_ENDPOINT_PATH,
+  weatherRecords: variables.VITE_WEATHER_RECORDS_ENDPOINT_PATH
 }
 
 /**

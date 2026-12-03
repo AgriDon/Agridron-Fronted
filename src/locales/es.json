@@ -329,6 +329,25 @@
       "HIGH": "Alto",
       "MEDIUM": "Medio",
       "LOW": "Bajo"
+    },
+    "alertLevel": {
+      "FAVORABLE": "Favorable",
+      "MEDIUM": "Alerta media",
+      "HIGH": "Alerta alta"
+    },
+    "history": {
+      "menu": "Historial climático",
+      "title": "Historial climático",
+      "subtitle": "Clima registrado al iniciar cada misión",
+      "dateRange": "Rango de fechas",
+      "alertLevel": "Nivel de alerta",
+      "clearFilters": "Limpiar filtros",
+      "mission": "Misión",
+      "parcel": "Parcela",
+      "recordedAt": "Fecha y hora",
+      "status": "Estado",
+      "seeMission": "Ver detalle de misión",
+      "empty": "No hay registros de clima."
     }
   },
   "analytics": {

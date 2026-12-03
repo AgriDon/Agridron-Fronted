@@ -56,6 +56,7 @@ const menuItems = computed(() => [
   { id: 'parcelas', label: t('option.parcel'), icon: 'pi pi-th-large', to: '/parcelas' },
   { id: 'cultivos', label: t('option.crop'), icon: 'pi pi-apple', to: '/cultivos' },
   { id: 'misiones', label: t('option.missions') || t('option.misiones'), icon: 'pi pi-bullseye', to: '/misiones' },
+  { id: 'clima', label: t('weather.history.menu'), icon: 'pi pi-cloud', to: '/clima' },
   { id: 'drones', label: t('option.drone'), icon: 'pi pi-send', to: '/drones' },
   { id: 'reportes', label: t('option.analytics'), icon: 'pi pi-clipboard', to: '/reportes' },
   { id: 'inventario', label: t('option.inventory'), icon: 'pi pi-box', to: '/inventario' },
